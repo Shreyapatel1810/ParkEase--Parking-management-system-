@@ -143,8 +143,6 @@
     <string name="details_directions">Directions</string>
     <string name="details_book">Book a slot</string>
     <string name="details_not_found">This parking place is no longer available.</string>
-    <string name="details_booking_next_title">Booking is coming next</string>
-    <string name="details_booking_next_msg">Slot selection, payment and QR tickets are built in the booking module. For now you can save this place to your favourites.</string>
     <string name="details_no_maps">No maps app found on this phone.</string>
     <string name="not_accepted">Not accepted</string>
     <string name="action_ok">OK</string>

@@ -100,6 +100,9 @@ public class ProfileFragment extends Fragment {
         setupMenuRow(binding.menuPassword, R.drawable.ic_key, R.string.profile_change_password,
                 R.string.profile_change_password_sub,
                 v -> startActivity(new Intent(requireContext(), ChangePasswordActivity.class)));
+        setupMenuRow(binding.menuSettings, R.drawable.ic_dark_mode, R.string.settings_title,
+                R.string.settings_profile_sub,
+                v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
 
         binding.avatarContainer.setOnClickListener(v -> showPhotoOptions());
         binding.btnLogout.setOnClickListener(v -> LogoutHelper.confirmAndLogout(requireActivity()));

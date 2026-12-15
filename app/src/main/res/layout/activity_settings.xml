@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_screen"
+    tools:context=".ui.profile.SettingsActivity">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_2xl">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/layout_header_toolbar" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_padding">
+
+                <TextView
+                    style="@style/Widget.ParkEase.Text.Overline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/header_overlap"
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:text="@string/settings_appearance" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.ParkEase.Card.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <TextView
+                            style="@style/Widget.ParkEase.Text.CardTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_theme" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/themeGroup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/themeLight"
+                                style="@style/Widget.ParkEase.Button.Secondary"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ds_theme_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/themeDark"
+                                style="@style/Widget.ParkEase.Button.Secondary"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ds_theme_dark" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/themeSystem"
+                                style="@style/Widget.ParkEase.Button.Secondary"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ds_theme_system" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/Widget.ParkEase.Text.Overline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/section_spacing"
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:text="@string/settings_notifications" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.ParkEase.Card.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="@dimen/card_padding">
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchBookingUpdates"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="64dp"
+                            android:text="@string/settings_booking_updates"
+                            android:textColor="@color/text_primary"
+                            app:useMaterialThemeColors="true" />
+
+                        <com.google.android.material.divider.MaterialDivider
+                            style="@style/Widget.ParkEase.Divider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchAccountUpdates"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="64dp"
+                            android:text="@string/settings_account_updates"
+                            android:textColor="@color/text_primary"
+                            app:useMaterialThemeColors="true" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/Widget.ParkEase.Text.Overline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/section_spacing"
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:text="@string/settings_support_information" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.ParkEase.Card.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <include
+                            android:id="@+id/rowHelp"
+                            layout="@layout/item_menu_row" />
+
+                        <com.google.android.material.divider.MaterialDivider
+                            style="@style/Widget.ParkEase.Divider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="76dp" />
+
+                        <include
+                            android:id="@+id/rowAbout"
+                            layout="@layout/item_menu_row" />
+
+                        <com.google.android.material.divider.MaterialDivider
+                            style="@style/Widget.ParkEase.Divider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="76dp" />
+
+                        <include
+                            android:id="@+id/rowPrivacy"
+                            layout="@layout/item_menu_row" />
+
+                        <com.google.android.material.divider.MaterialDivider
+                            style="@style/Widget.ParkEase.Divider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="76dp" />
+
+                        <include
+                            android:id="@+id/rowTerms"
+                            layout="@layout/item_menu_row" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        android:id="@+id/statusBarScrim"
+        layout="@layout/view_status_bar_scrim" />
+</FrameLayout>

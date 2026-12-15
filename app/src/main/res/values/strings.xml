@@ -100,16 +100,13 @@
     <string name="loading_register">Creating your account…</string>
     <string name="loading_reset">Sending reset link…</string>
 
-    <!-- ===== Home placeholders (real dashboards come in later steps) ===== -->
+    <!-- ===== Dashboard ===== -->
     <string name="home_greeting">Hello, %1$s</string>
     <string name="home_customer_subtitle">Customer dashboard</string>
     <string name="home_admin_subtitle">Admin dashboard</string>
     <string name="home_role_customer">Customer</string>
     <string name="home_role_admin">Admin</string>
     <string name="home_profile_title">Your account</string>
-    <string name="home_coming_title">Dashboard coming next</string>
-    <string name="home_customer_coming_msg">Parking search, bookings and QR tickets will appear here in the next steps.</string>
-    <string name="home_admin_coming_msg">Location, slot, user and booking management will appear here in the next steps.</string>
     <string name="action_logout">Log out</string>
     <string name="logout_confirm_title">Log out?</string>
     <string name="logout_confirm_message">You\'ll need your email and password to log in again.</string>
@@ -126,6 +123,30 @@
     <string name="profile_edit_sub">Change your name or mobile number</string>
     <string name="profile_change_password">Change password</string>
     <string name="profile_change_password_sub">Update the password you log in with</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile_sub">Theme, notifications and app information</string>
+    <string name="settings_subtitle">Personalize your ParkEase experience</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">App theme</string>
+    <string name="settings_notifications">Notification preferences</string>
+    <string name="settings_booking_updates">Show booking updates in inbox</string>
+    <string name="settings_account_updates">Show account updates in inbox</string>
+    <string name="settings_support_information">Support and information</string>
+    <string name="settings_help_title">Help and support</string>
+    <string name="settings_help_sub">Get help with bookings and your account</string>
+    <string name="settings_about_title">About ParkEase</string>
+    <string name="settings_about_sub">Version and app information</string>
+    <string name="settings_privacy_title">Privacy policy</string>
+    <string name="settings_privacy_sub">How this demonstration handles app data</string>
+    <string name="settings_terms_title">Terms and conditions</string>
+    <string name="settings_terms_sub">Demonstration terms of use</string>
+    <string name="settings_about_body">ParkEase is a parking-management application built as an academic demonstration. It supports parking discovery, bookings, simulated payments and administration. Version 1.0.\n\nThis demonstration is not a live payment service. Replace this information and all legal copy with approved production content before public release.</string>
+    <string name="settings_privacy_body">Academic demonstration privacy information\n\nParkEase may process account details, profile photos, saved vehicles, parking bookings and notification records to demonstrate app features. These records are stored in the connected Firebase project; some profile and ticket data may also be cached on this device. Payment flows are simulated and do not collect real card numbers, CVVs, UPI PINs or bank credentials.\n\nThis summary is not a legally reviewed privacy policy. A production deployment must publish its approved data controller, purposes, retention, sharing, security and user-rights details.</string>
+    <string name="settings_terms_body">Academic demonstration terms\n\nUse this app as a demonstration of parking-management features. Prices and payments shown in the app are simulated; no real parking space or payment is guaranteed. Do not enter real payment credentials. Keep account credentials private and provide accurate booking details.\n\nThese sample terms are not a legal agreement. Replace them with terms reviewed and approved for the actual service before production use.</string>
+    <string name="settings_help_body">For help, include the booking code (if relevant) and a short description of the issue. Do not include passwords, payment credentials or other sensitive information.</string>
+    <string name="settings_email_support">Email support</string>
+    <string name="settings_support_subject">ParkEase support request</string>
+    <string name="settings_no_email_app">No email app is available on this device. Contact the ParkEase project administrator for help.</string>
     <string name="profile_view">View profile</string>
     <string name="profile_offline">You\'re offline. Showing details saved on this phone.</string>
     <string name="profile_sync_failed">Couldn\'t refresh your profile. Showing saved details.</string>

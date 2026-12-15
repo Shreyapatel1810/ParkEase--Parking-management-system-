@@ -83,7 +83,7 @@
     <string name="summary_not_found">This booking no longer exists.</string>
 
     <string name="confirmed_title">Booking confirmed!</string>
-    <string name="confirmed_message">Slot %1$s at %2$s is yours.\n%3$s\n\nBooking code: %4$s\nShow this code (or the QR ticket, coming next) at the entry gate.</string>
+    <string name="confirmed_message">Slot %1$s at %2$s is yours.\n%3$s\n\nBooking code: %4$s\nShow this code or your QR ticket at the entry gate.</string>
     <string name="cancel_confirm_title">Cancel this booking?</string>
     <string name="cancel_confirm_full">You\'ll get a full refund of %1$s.</string>
     <string name="cancel_confirm_partial">It\'s less than %1$d minutes to the start, so %2$s of %3$s will be refunded.</string>

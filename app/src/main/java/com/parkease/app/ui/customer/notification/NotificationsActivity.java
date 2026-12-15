@@ -13,6 +13,7 @@ import com.parkease.app.repository.DataCallback;
 import com.parkease.app.repository.NotificationRepository;
 import com.parkease.app.repository.Subscription;
 import com.parkease.app.ui.common.BaseActivity;
+import com.parkease.app.utils.NotificationPreferences;
 
 import java.util.List;
 
@@ -56,8 +57,11 @@ public class NotificationsActivity extends BaseActivity {
         subscription = repository.observeMyNotifications(new DataCallback<List<AppNotification>>() {
             @Override
             public void onSuccess(List<AppNotification> list) {
-                adapter.submitList(list);
-                if (list.isEmpty()) {
+                List<AppNotification> visible = NotificationPreferences.filter(list,
+                        NotificationPreferences.isBookingUpdatesEnabled(NotificationsActivity.this),
+                        NotificationPreferences.isAccountUpdatesEnabled(NotificationsActivity.this));
+                adapter.submitList(visible);
+                if (visible.isEmpty()) {
                     binding.stateView.showEmpty(R.drawable.ic_notifications,
                             getString(R.string.notifications_empty_title),
                             getString(R.string.notifications_empty_msg), null, null);
