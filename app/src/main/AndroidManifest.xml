@@ -153,6 +153,9 @@
         <activity
             android:name=".ui.admin.user.AdminUserDetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.admin.report.AdminReportsActivity"
+            android:exported="false" />
 
         <!-- Step 5: admin dashboard (placeholder until the admin module) -->
         <activity
