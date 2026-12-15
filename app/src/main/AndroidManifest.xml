@@ -161,8 +161,11 @@
         <activity
             android:name=".ui.admin.user.AdminUserDetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.admin.report.AdminReportsActivity"
+            android:exported="false" />
 
-        <!-- Step 5: admin dashboard (placeholder until the admin module) -->
+        <!-- Step 15: admin dashboard -->
         <activity
             android:name=".ui.admin.AdminMainActivity"
             android:exported="false" />
@@ -179,6 +182,9 @@
             android:name=".ui.profile.ChangePasswordActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.profile.SettingsActivity"
+            android:exported="false" />
 
         <!-- Step 3: Design System preview (developer screen) -->
         <activity

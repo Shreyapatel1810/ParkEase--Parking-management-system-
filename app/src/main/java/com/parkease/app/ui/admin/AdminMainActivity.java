@@ -43,6 +43,7 @@ import com.parkease.app.ui.admin.booking.AdminBookingDetailActivity;
 import com.parkease.app.ui.admin.booking.AdminBookingsActivity;
 import com.parkease.app.ui.admin.location.AdminLocationEditActivity;
 import com.parkease.app.ui.admin.location.AdminLocationsActivity;
+import com.parkease.app.ui.admin.report.AdminReportsActivity;
 import com.parkease.app.ui.admin.scan.ScanTicketActivity;
 import com.parkease.app.ui.admin.slot.AdminSlotsActivity;
 import com.parkease.app.ui.admin.user.AdminUserDetailActivity;
@@ -189,7 +190,7 @@ public class AdminMainActivity extends BaseAdminActivity {
         else if (id == R.id.nav_admin_slots) pickLocationForSlots();
         else if (id == R.id.nav_admin_bookings) open(AdminBookingsActivity.class);
         else if (id == R.id.nav_admin_users) open(AdminUsersActivity.class);
-        else if (id == R.id.nav_admin_reports) showReportsInfo();
+        else if (id == R.id.nav_admin_reports) open(AdminReportsActivity.class);
         else if (id == R.id.nav_admin_profile) open(ProfileActivity.class);
         else if (id == R.id.nav_admin_scan) open(ScanTicketActivity.class);
         else if (id == R.id.nav_admin_gate) open(com.parkease.app.ui.admin.scan.GateActivity.class);
@@ -427,14 +428,6 @@ public class AdminMainActivity extends BaseAdminActivity {
                 Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
             }
         });
-    }
-
-    private void showReportsInfo() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dash_reports_title)
-                .setMessage(R.string.dash_reports_msg)
-                .setPositiveButton(R.string.action_ok, null)
-                .show();
     }
 
     // ================================================================== sample data (Step 7)
