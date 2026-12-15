@@ -16,6 +16,7 @@ import com.google.firebase.database.ValueEventListener;
 import com.parkease.app.R;
 import com.parkease.app.models.Booking;
 import com.parkease.app.models.Payment;
+import com.parkease.app.notifications.BookingReminderScheduler;
 import com.parkease.app.utils.Constants;
 import com.parkease.app.utils.FirebaseErrorMapper;
 import com.parkease.app.utils.FirebaseHelper;
@@ -147,18 +148,17 @@ public class AdminBookingRepository {
         }
 
         // Tell the customer
-        String noteId = db().child(Constants.NODE_NOTIFICATIONS).child(b.getUserId()).push().getKey();
-        Map<String, Object> note = new HashMap<>();
-        note.put("title", context.getString(R.string.abd_notify_title));
-        note.put("message", context.getString(R.string.abd_notify_msg, b.getBookingCode(),
-                b.getLocationName(), reason, FormatUtils.money(refund)));
-        note.put("type", "BOOKING");
-        note.put("isRead", false);
-        note.put("createdAt", ServerValue.TIMESTAMP);
-        u.put(Constants.NODE_NOTIFICATIONS + "/" + b.getUserId() + "/" + noteId, note);
+        NotificationRepository.addToUpdate(db(), u, b.getUserId(), b.getId(),
+                context.getString(R.string.abd_notify_title),
+                context.getString(R.string.abd_notify_msg, b.getBookingCode(),
+                        b.getLocationName(), reason, FormatUtils.money(refund)),
+                Constants.NOTIFICATION_BOOKING_CANCELLATION);
 
         db().updateChildren(u)
-                .addOnSuccessListener(x -> callback.onSuccess(refund))
+                .addOnSuccessListener(x -> {
+                    BookingReminderScheduler.cancel(context, b.getId());
+                    callback.onSuccess(refund);
+                })
                 .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.fromDatabase(context, e)));
     }
 

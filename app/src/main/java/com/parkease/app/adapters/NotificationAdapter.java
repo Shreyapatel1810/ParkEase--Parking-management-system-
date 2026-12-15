@@ -43,8 +43,9 @@ public class NotificationAdapter extends ListAdapter<AppNotification, Notificati
         h.b.tvMessage.setText(n.getMessage());
         h.b.tvTime.setText(n.getCreatedAt() > 0 ? DateUtils.getRelativeTimeSpanString(n.getCreatedAt()) : "");
         h.b.unreadDot.setVisibility(n.isRead() ? View.INVISIBLE : View.VISIBLE);
-        h.b.imgIcon.setImageResource("BOOKING".equals(n.getType()) ? R.drawable.ic_bookings
-                : "PAYMENT".equals(n.getType()) ? R.drawable.ic_rupee
+        String type = n.getType() == null ? "" : n.getType();
+        h.b.imgIcon.setImageResource(type.startsWith("PAYMENT") ? R.drawable.ic_rupee
+                : type.startsWith("BOOKING") || type.endsWith("REMINDER") ? R.drawable.ic_bookings
                 : R.drawable.ic_notifications);
         h.b.row.setOnClickListener(v -> listener.onNotificationClick(n));
     }

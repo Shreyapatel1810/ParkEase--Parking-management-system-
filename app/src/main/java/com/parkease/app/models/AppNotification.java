@@ -5,7 +5,7 @@ import com.google.firebase.database.IgnoreExtraProperties;
 
 /**
  * A message for one user, stored at  notifications/{uid}/{notifId}.
- * type: BOOKING / REMINDER / CANCEL / PAYMENT / SYSTEM
+ * type: booking/payment lifecycle event, reminder, or system message.
  */
 @IgnoreExtraProperties
 public class AppNotification {
@@ -16,6 +16,7 @@ public class AppNotification {
     private String title;
     private String message;
     private String type;
+    private String bookingId;
     private boolean isRead;
     private long createdAt;
 
@@ -33,6 +34,9 @@ public class AppNotification {
 
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
+
+    public String getBookingId() { return bookingId; }
+    public void setBookingId(String bookingId) { this.bookingId = bookingId; }
 
     // Firebase field name is "isRead"
     @com.google.firebase.database.PropertyName("isRead")

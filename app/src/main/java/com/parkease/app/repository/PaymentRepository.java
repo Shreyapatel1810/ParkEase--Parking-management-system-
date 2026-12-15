@@ -16,6 +16,7 @@ import com.google.firebase.database.ValueEventListener;
 import com.parkease.app.R;
 import com.parkease.app.models.Booking;
 import com.parkease.app.models.Payment;
+import com.parkease.app.notifications.BookingReminderScheduler;
 import com.parkease.app.utils.Constants;
 import com.parkease.app.utils.FirebaseErrorMapper;
 import com.parkease.app.utils.FirebaseHelper;
@@ -157,10 +158,28 @@ public class PaymentRepository {
             for (String path : BookingRepository.blockPaths(booking)) {
                 u.put(path + "/status", Constants.SCHEDULE_BOOKED);
             }
+            NotificationRepository.addToUpdate(db(), u, user.getUid(), booking.getId(),
+                    context.getString(R.string.notify_booking_confirmed_title),
+                    context.getString(R.string.notify_booking_confirmed_message,
+                            booking.getBookingCode(), booking.getLocationName()),
+                    Constants.NOTIFICATION_BOOKING_CONFIRMATION);
+            if (Constants.PAYMENT_SUCCESS.equals(status)) {
+                NotificationRepository.addToUpdate(db(), u, user.getUid(), booking.getId(),
+                        context.getString(R.string.notify_payment_confirmed_title),
+                        context.getString(R.string.notify_payment_confirmed_message,
+                                booking.getBookingCode(), booking.getLocationName()),
+                        Constants.NOTIFICATION_PAYMENT_CONFIRMATION);
+            }
         }
 
         db().updateChildren(u)
-                .addOnSuccessListener(x -> callback.onSuccess(payment))
+                .addOnSuccessListener(x -> {
+                    if (!payment.isFailed()) {
+                        booking.setStatus(Constants.BOOKING_CONFIRMED);
+                        BookingReminderScheduler.schedule(context, booking);
+                    }
+                    callback.onSuccess(payment);
+                })
                 .addOnFailureListener(e -> callback.onError(isPermission(e)
                         ? context.getString(R.string.pay_err_rejected)
                         : FirebaseErrorMapper.fromDatabase(context, e)));

@@ -379,6 +379,15 @@
                             </LinearLayout>
                         </LinearLayout>
 
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWriteReview"
+                            style="@style/Widget.ParkEase.Button.Secondary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/review_action"
+                            android:visibility="gone" />
+
                         <com.google.android.material.divider.MaterialDivider
                             android:id="@+id/reviewDivider"
                             style="@style/Widget.ParkEase.Divider"

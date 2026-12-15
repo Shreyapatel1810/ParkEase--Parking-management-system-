@@ -17,6 +17,7 @@ import com.parkease.app.R;
 import com.parkease.app.models.AdminActivity;
 import com.parkease.app.models.Booking;
 import com.parkease.app.models.Payment;
+import com.parkease.app.notifications.BookingReminderScheduler;
 import com.parkease.app.models.PricingPolicy;
 import com.parkease.app.utils.Constants;
 import com.parkease.app.utils.FirebaseErrorMapper;
@@ -165,18 +166,31 @@ public class GateRepository {
         u.put(newLogPath(), log);
 
         // Receipt for the customer
-        String noteId = db().child(Constants.NODE_NOTIFICATIONS).child(booking.getUserId()).push().getKey();
-        Map<String, Object> note = new HashMap<>();
-        note.put("title", context.getString(R.string.gate_notify_exit_title));
-        note.put("message", context.getString(settlement.isOverdue() ? R.string.gate_notify_exit_overdue : R.string.gate_notify_exit_msg,
-                booking.getLocationName(), FormatUtils.minutes(context, settlement.actualMinutes),
-                FormatUtils.money(settlement.finalCharge), FormatUtils.money(settlement.extraDue)));
-        note.put("type", "BOOKING");
-        note.put("isRead", false);
-        note.put("createdAt", ServerValue.TIMESTAMP);
-        u.put(Constants.NODE_NOTIFICATIONS + "/" + booking.getUserId() + "/" + noteId, note);
+        NotificationRepository.addToUpdate(db(), u, booking.getUserId(), booking.getId(),
+                context.getString(R.string.notify_booking_completed_title),
+                context.getString(R.string.notify_booking_completed_message,
+                        booking.getLocationName(), FormatUtils.money(settlement.finalCharge)),
+                Constants.NOTIFICATION_BOOKING_COMPLETION);
+        if (collectCash) {
+            NotificationRepository.addToUpdate(db(), u, booking.getUserId(), booking.getId(),
+                    context.getString(R.string.notify_payment_confirmed_title),
+                    context.getString(R.string.notify_payment_confirmed_message,
+                            booking.getBookingCode(), booking.getLocationName()),
+                    Constants.NOTIFICATION_PAYMENT_CONFIRMATION);
+        }
 
-        apply(u, R.string.gate_err_exit_duplicate, callback);
+        apply(u, R.string.gate_err_exit_duplicate, new DataCallback<Void>() {
+            @Override
+            public void onSuccess(Void value) {
+                BookingReminderScheduler.cancel(context, booking.getId());
+                callback.onSuccess(null);
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                callback.onError(message);
+            }
+        });
     }
 
     /** Schedule blocks of the booking that start at or after {@code now} (not used any more). */

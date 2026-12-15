@@ -17,6 +17,8 @@ import com.google.firebase.database.ServerValue;
 import com.parkease.app.models.Booking;
 import com.parkease.app.models.CancellationPolicy;
 import com.parkease.app.models.TimeWindow;
+import com.parkease.app.notifications.BookingReminderScheduler;
+import com.parkease.app.utils.FormatUtils;
 import com.parkease.app.utils.NetworkUtils;
 
 import java.util.HashMap;
@@ -73,6 +75,7 @@ public class BookingRepository {
                             }
                         }
                         list.sort((a, b) -> Long.compare(b.getStartTime(), a.getStartTime()));
+                        for (Booking booking : list) BookingReminderScheduler.schedule(context, booking);
                         callback.onSuccess(list);
                     }
 
@@ -140,9 +143,17 @@ public class BookingRepository {
                 u.put(p + "/refundedAt", ServerValue.TIMESTAMP);
             }
         }
+        NotificationRepository.addToUpdate(db(), u, booking.getUserId(), booking.getId(),
+                context.getString(R.string.notify_booking_cancelled_title),
+                context.getString(R.string.notify_booking_cancelled_message, booking.getBookingCode(),
+                        booking.getLocationName(), FormatUtils.money(refund)),
+                Constants.NOTIFICATION_BOOKING_CANCELLATION);
 
         db().updateChildren(u)
-                .addOnSuccessListener(x -> callback.onSuccess(refund))
+                .addOnSuccessListener(x -> {
+                    BookingReminderScheduler.cancel(context, booking.getId());
+                    callback.onSuccess(refund);
+                })
                 .addOnFailureListener(e -> callback.onError(isPermission(e)
                         ? context.getString(R.string.booking_err_cannot_cancel)
                         : FirebaseErrorMapper.fromDatabase(context, e)));

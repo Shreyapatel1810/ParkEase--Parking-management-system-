@@ -17,6 +17,7 @@ import com.parkease.app.R;
 import com.parkease.app.database.DBHelper;
 import com.parkease.app.database.UserDao;
 import com.parkease.app.models.User;
+import com.parkease.app.notifications.FcmTokenManager;
 import com.parkease.app.utils.Constants;
 import com.parkease.app.utils.FirebaseErrorMapper;
 import com.parkease.app.utils.FirebaseHelper;
@@ -111,6 +112,7 @@ public class AuthRepository {
                     user.setCreatedAt(System.currentTimeMillis());
                     SessionManager.saveUser(context, user);
                     new UserDao(context).upsert(user);    // first offline copy
+                    FcmTokenManager.sync(context);
                     callback.onSuccess(user);
                 })
                 .addOnFailureListener(e -> {
@@ -170,6 +172,7 @@ public class AuthRepository {
         if (user.getUid() == null) user.setUid(firebaseUser.getUid());
         SessionManager.saveUser(context, user);
         new UserDao(context).upsert(user);            // keep the offline copy in sync
+        FcmTokenManager.sync(context);
         callback.onSuccess(user);
     }
 

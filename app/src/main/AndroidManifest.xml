@@ -78,6 +78,14 @@
             android:name=".ui.customer.notification.NotificationsActivity"
             android:exported="false" />
 
+        <service
+            android:name=".notifications.ParkEaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Step 10: vehicle management -->
         <activity
             android:name=".ui.customer.vehicle.VehiclesActivity"

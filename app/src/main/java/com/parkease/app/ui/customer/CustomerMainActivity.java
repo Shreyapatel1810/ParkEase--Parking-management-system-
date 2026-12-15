@@ -1,13 +1,19 @@
 package com.parkease.app.ui.customer;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -46,6 +52,8 @@ public class CustomerMainActivity extends BaseActivity implements CustomerNavHos
     private NetworkMonitor networkMonitor;
     private UserRepository userRepository;
     @IdRes private int currentTab = R.id.nav_home;
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
 
     private final OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
         @Override
@@ -76,9 +84,18 @@ public class CustomerMainActivity extends BaseActivity implements CustomerNavHos
 
         binding.bottomNav.setSelectedItemId(currentTab);
         showTab(currentTab);
+        requestNotificationPermissionIfNeeded();
 
         networkMonitor = new NetworkMonitor(this, online ->
                 binding.tvOffline.setVisibility(online ? View.GONE : View.VISIBLE));
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
     }
 
     @Override

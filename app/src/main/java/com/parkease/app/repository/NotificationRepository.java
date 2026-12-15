@@ -10,6 +10,7 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 import com.parkease.app.R;
 import com.parkease.app.models.AppNotification;
@@ -18,7 +19,9 @@ import com.parkease.app.utils.FirebaseErrorMapper;
 import com.parkease.app.utils.FirebaseHelper;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** My notifications:  notifications/{uid}/{notifId}. Newest first, updated live. */
 public class NotificationRepository {
@@ -68,6 +71,35 @@ public class NotificationRepository {
         int count = 0;
         for (AppNotification n : list) if (!n.isRead()) count++;
         return count;
+    }
+
+    /** Adds a booking event notification to an existing atomic database update. */
+    @NonNull
+    public static String addToUpdate(@NonNull DatabaseReference root,
+                                     @NonNull Map<String, Object> updates,
+                                     @NonNull String uid, @NonNull String bookingId,
+                                     @NonNull String title, @NonNull String message,
+                                     @NonNull String type) {
+        String id = root.child(Constants.NODE_NOTIFICATIONS).child(uid).push().getKey();
+        if (id == null) throw new IllegalStateException("Firebase did not create a notification ID");
+        updates.put(Constants.NODE_NOTIFICATIONS + "/" + uid + "/" + id,
+                createRecord(bookingId, title, message, type));
+        return id;
+    }
+
+    @NonNull
+    public static Map<String, Object> createRecord(@NonNull String bookingId,
+                                                    @NonNull String title,
+                                                    @NonNull String message,
+                                                    @NonNull String type) {
+        Map<String, Object> record = new HashMap<>();
+        record.put("title", title);
+        record.put("message", message);
+        record.put("type", type);
+        record.put("bookingId", bookingId);
+        record.put("isRead", false);
+        record.put("createdAt", ServerValue.TIMESTAMP);
+        return record;
     }
 
     private DatabaseReference myNotifications() {

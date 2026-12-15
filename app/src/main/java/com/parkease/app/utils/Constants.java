@@ -23,6 +23,12 @@ public final class Constants {
     public static final String NODE_DAILY_REVENUE = "dailyRevenue";
     public static final String NODE_APP_CONFIG = "appConfig";
     public static final String NODE_PROMOTIONS = "promotions";
+    public static final String NOTIFICATION_BOOKING_CONFIRMATION = "BOOKING_CONFIRMATION";
+    public static final String NOTIFICATION_PAYMENT_CONFIRMATION = "PAYMENT_CONFIRMATION";
+    public static final String NOTIFICATION_BOOKING_CANCELLATION = "BOOKING_CANCELLATION";
+    public static final String NOTIFICATION_BOOKING_COMPLETION = "BOOKING_COMPLETION";
+    public static final String NOTIFICATION_UPCOMING_REMINDER = "UPCOMING_REMINDER";
+    public static final String NOTIFICATION_DURATION_REMINDER = "DURATION_REMINDER";
 
     // ---------- Amenity names used in filters ----------
     public static final String AMENITY_EV = "EV Charging";

@@ -6,6 +6,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 
 import androidx.activity.SystemBarStyle;
@@ -14,15 +15,21 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.parkease.app.R;
 import com.parkease.app.adapters.ImagePagerAdapter;
 import com.parkease.app.adapters.LocationAdapter;
 import com.parkease.app.adapters.ReviewAdapter;
 import com.parkease.app.databinding.ActivityLocationDetailsBinding;
+import com.parkease.app.databinding.DialogWriteReviewBinding;
 import com.parkease.app.databinding.ItemProfileRowBinding;
+import com.parkease.app.models.Booking;
 import com.parkease.app.models.ParkingLocation;
 import com.parkease.app.models.Review;
+import com.parkease.app.repository.BookingRepository;
 import com.parkease.app.repository.DataCallback;
 import com.parkease.app.repository.FavouriteRepository;
 import com.parkease.app.repository.LocationRepository;
@@ -35,6 +42,7 @@ import com.parkease.app.utils.FormatUtils;
 import com.parkease.app.utils.InsetsHelper;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -51,6 +59,7 @@ public class LocationDetailsActivity extends BaseActivity {
     private LocationRepository locationRepository;
     private FavouriteRepository favouriteRepository;
     private ReviewRepository reviewRepository;
+    private BookingRepository bookingRepository;
     private final List<Subscription> subscriptions = new ArrayList<>();
 
     private final ImagePagerAdapter galleryAdapter = new ImagePagerAdapter();
@@ -60,6 +69,9 @@ public class LocationDetailsActivity extends BaseActivity {
     @Nullable private ParkingLocation location;
     private boolean isFavourite = false;
     private boolean visitRecorded = false;
+    private boolean reviewsLoaded = false;
+    private List<Booking> myBookings = new ArrayList<>();
+    private List<Review> locationReviews = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,6 +87,7 @@ public class LocationDetailsActivity extends BaseActivity {
         locationRepository = new LocationRepository(this);
         favouriteRepository = new FavouriteRepository(this);
         reviewRepository = new ReviewRepository(this);
+        bookingRepository = new BookingRepository(this);
 
         // Photo goes under the status bar; buttons and the bottom bar stay clear of system bars
         InsetsHelper.statusBarPadding(binding.topBar);
@@ -88,6 +101,7 @@ public class LocationDetailsActivity extends BaseActivity {
             intent.putExtra(Constants.EXTRA_LOCATION_ID, locationId);
             startActivity(intent);
         });
+        binding.btnWriteReview.setOnClickListener(v -> chooseBookingForReview());
 
         binding.galleryPager.setAdapter(galleryAdapter);
         binding.galleryPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -127,6 +141,7 @@ public class LocationDetailsActivity extends BaseActivity {
                 binding.stateView.hide();
                 binding.bottomBar.setVisibility(View.VISIBLE);
                 show(data);
+                if (reviewsLoaded) showReviews(locationReviews);
                 if (!visitRecorded) {
                     locationRepository.recordVisit(data);      // SQLite "recently visited"
                     visitRecorded = true;
@@ -156,6 +171,8 @@ public class LocationDetailsActivity extends BaseActivity {
         subscriptions.add(reviewRepository.observeReviews(locationId, new DataCallback<List<Review>>() {
             @Override
             public void onSuccess(List<Review> reviews) {
+                reviewsLoaded = true;
+                locationReviews = reviews;
                 showReviews(reviews);
             }
 
@@ -164,6 +181,20 @@ public class LocationDetailsActivity extends BaseActivity {
                 binding.rvReviews.setVisibility(View.GONE);
                 binding.tvNoReviews.setVisibility(View.VISIBLE);
                 binding.tvNoReviews.setText(message);
+            }
+        }));
+
+        subscriptions.add(bookingRepository.observeMyBookings(new DataCallback<List<Booking>>() {
+            @Override
+            public void onSuccess(List<Booking> bookings) {
+                myBookings = bookings;
+                updateReviewAction();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                myBookings = new ArrayList<>();
+                updateReviewAction();
             }
         }));
     }
@@ -259,6 +290,8 @@ public class LocationDetailsActivity extends BaseActivity {
 
     private void showReviews(@NonNull List<Review> reviews) {
         reviewAdapter.submitList(reviews);
+        locationReviews = reviews;
+        updateReviewAction();
         boolean empty = reviews.isEmpty();
         binding.rvReviews.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.tvNoReviews.setVisibility(empty ? View.VISIBLE : View.GONE);
@@ -266,16 +299,118 @@ public class LocationDetailsActivity extends BaseActivity {
         binding.ratingSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.reviewDivider.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.tvReviewCount.setText(getString(R.string.details_reviews_count, reviews.size()));
-        if (empty) return;
+        if (empty) {
+            binding.tvRatingBadge.setVisibility(View.GONE);
+            return;
+        }
 
-        // Average of the reviews actually shown
+        // The repository loads every review so this is the location's complete average.
         double sum = 0;
         for (Review r : reviews) sum += r.getRating();
         double avg = sum / reviews.size();
         binding.tvAvgRating.setText(FormatUtils.rating(avg));
         binding.ratingAvg.setRating((float) avg);
+        binding.tvRatingBadge.setVisibility(View.VISIBLE);
+        binding.tvRatingBadge.setText(getString(R.string.location_rating,
+                FormatUtils.rating(avg), reviews.size()));
         binding.ratingAvg.setContentDescription(getString(R.string.cd_rating, FormatUtils.rating(avg)));
         binding.tvRatingBased.setText(getString(R.string.details_reviews_count, reviews.size()));
+    }
+
+    private void updateReviewAction() {
+        if (binding == null) return;
+        Set<String> reviewedBookingIds = new HashSet<>();
+        for (Review review : locationReviews) {
+            if (review.getBookingId() != null) reviewedBookingIds.add(review.getBookingId());
+        }
+        boolean eligible = false;
+        for (Booking booking : myBookings) {
+            if (locationId.equals(booking.getLocationId())
+                    && Constants.BOOKING_COMPLETED.equals(booking.getStatus())
+                    && booking.getId() != null
+                    && !reviewedBookingIds.contains(booking.getId())) {
+                eligible = true;
+                break;
+            }
+        }
+        binding.btnWriteReview.setVisibility(eligible ? View.VISIBLE : View.GONE);
+    }
+
+    private void chooseBookingForReview() {
+        Set<String> reviewedBookingIds = new HashSet<>();
+        for (Review review : locationReviews) {
+            if (review.getBookingId() != null) reviewedBookingIds.add(review.getBookingId());
+        }
+        List<Booking> eligible = new ArrayList<>();
+        for (Booking booking : myBookings) {
+            if (locationId.equals(booking.getLocationId())
+                    && Constants.BOOKING_COMPLETED.equals(booking.getStatus())
+                    && booking.getId() != null
+                    && !reviewedBookingIds.contains(booking.getId())) {
+                eligible.add(booking);
+            }
+        }
+        if (eligible.isEmpty()) return;
+        if (eligible.size() == 1) {
+            showReviewDialog(eligible.get(0));
+            return;
+        }
+        String[] labels = new String[eligible.size()];
+        for (int i = 0; i < eligible.size(); i++) {
+            Booking booking = eligible.get(i);
+            labels[i] = getString(R.string.review_booking_label,
+                    booking.getBookingCode(), FormatUtils.day(booking.getStartTime()));
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.review_choose_booking)
+                .setItems(labels, (dialog, which) -> showReviewDialog(eligible.get(which)))
+                .setNegativeButton(R.string.review_cancel, null)
+                .show();
+    }
+
+    private void showReviewDialog(@NonNull Booking booking) {
+        DialogWriteReviewBinding form = DialogWriteReviewBinding.inflate(getLayoutInflater());
+        form.ratingInput.setContentDescription(getString(R.string.review_stars_cd, 5));
+        form.ratingInput.setOnRatingBarChangeListener((ratingBar, rating, fromUser) ->
+                ratingBar.setContentDescription(getString(R.string.review_stars_cd, Math.round(rating))));
+
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.review_dialog_title)
+                .setView(form.getRoot())
+                .setNegativeButton(R.string.review_cancel, null)
+                .setPositiveButton(R.string.review_submit, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    int rating = Math.round(form.ratingInput.getRating());
+                    String comment = form.commentInput.getText() == null
+                            ? "" : form.commentInput.getText().toString().trim();
+                    String userName = reviewUserName(booking);
+                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    reviewRepository.submitReview(booking, userName, rating, comment, new DataCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void value) {
+                            dialog.dismiss();
+                            showMessage(R.string.review_success);
+                        }
+
+                        @Override
+                        public void onError(@NonNull String message) {
+                            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                            showMessage(message);
+                        }
+                    });
+                }));
+        dialog.show();
+    }
+
+    @NonNull
+    private String reviewUserName(@NonNull Booking booking) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String displayName = user == null ? null : user.getDisplayName();
+        if (!TextUtils.isEmpty(displayName)) return displayName.trim();
+        if (!TextUtils.isEmpty(booking.getUserName())) return booking.getUserName().trim();
+        return getString(R.string.review_default_name);
     }
 
     private void badge(@NonNull android.widget.TextView view, @NonNull String text,

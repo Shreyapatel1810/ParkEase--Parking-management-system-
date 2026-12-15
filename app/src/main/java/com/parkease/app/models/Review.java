@@ -6,17 +6,15 @@ import com.google.firebase.database.Exclude;
 import com.google.firebase.database.IgnoreExtraProperties;
 
 /**
- * A customer review of a parking place, stored at  reviews/{locationId}/{reviewerUid}.
- * Using the reviewer's uid as the key means each customer can have only ONE review per
- * place (writing again just updates it).
+ * A customer review of a parking place, stored at reviews/{locationId}/{bookingId}.
+ * Using the completed booking ID as the key prevents duplicate reviews for that visit.
  */
 @IgnoreExtraProperties
 public class Review {
 
-    @Exclude
-    private String reviewerId;    // the Firebase key
-
     private String userName;
+    private String reviewerId;
+    private String bookingId;
     private int rating;           // 1 to 5 stars
     private String comment;
     private long createdAt;
@@ -24,11 +22,14 @@ public class Review {
     /** Required by Firebase. */
     public Review() { }
 
-    @Exclude public String getReviewerId() { return reviewerId; }
-    @Exclude public void setReviewerId(String reviewerId) { this.reviewerId = reviewerId; }
-
     public String getUserName() { return userName; }
     public void setUserName(String userName) { this.userName = userName; }
+
+    public String getReviewerId() { return reviewerId; }
+    public void setReviewerId(String reviewerId) { this.reviewerId = reviewerId; }
+
+    public String getBookingId() { return bookingId; }
+    public void setBookingId(String bookingId) { this.bookingId = bookingId; }
 
     public int getRating() { return rating; }
     public void setRating(int rating) { this.rating = rating; }

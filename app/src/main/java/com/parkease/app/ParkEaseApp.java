@@ -5,6 +5,7 @@ import android.util.Log;
 
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.database.FirebaseDatabase;
+import com.parkease.app.notifications.FcmTokenManager;
 import com.parkease.app.utils.ThemeManager;
 
 /**
@@ -38,5 +39,6 @@ public class ParkEaseApp extends Application {
         } catch (Exception e) {
             Log.e(TAG, "Could not enable Firebase offline persistence", e);
         }
+        FcmTokenManager.sync(this);
     }
 }

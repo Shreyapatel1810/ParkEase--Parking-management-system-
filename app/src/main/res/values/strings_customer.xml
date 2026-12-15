@@ -107,6 +107,18 @@
     <string name="details_reviews_loading">Loading reviews…</string>
     <string name="cd_location_photo">Photo %1$d of %2$d</string>
     <string name="cd_rating">%1$s out of 5 stars</string>
+    <string name="review_action">Write a review</string>
+    <string name="review_choose_booking">Choose a completed booking</string>
+    <string name="review_booking_label">%1$s · %2$s</string>
+    <string name="review_default_name">ParkEase customer</string>
+    <string name="review_dialog_title">Rate your parking</string>
+    <string name="review_comment_hint">Share a few details (optional)</string>
+    <string name="review_submit">Submit review</string>
+    <string name="review_cancel">Not now</string>
+    <string name="review_err_invalid">Choose 1–5 stars and keep your comment within 500 characters.</string>
+    <string name="review_err_duplicate">You have already reviewed this booking.</string>
+    <string name="review_success">Thanks for sharing your review.</string>
+    <string name="review_stars_cd">%1$d out of 5 stars</string>
 
     <!-- My bookings -->
     <string name="bookings_title">My bookings</string>
@@ -154,6 +166,20 @@
     <string name="notifications_subtitle">Booking updates and reminders</string>
     <string name="notifications_empty_title">You\'re all caught up</string>
     <string name="notifications_empty_msg">Booking confirmations and reminders will appear here.</string>
+    <string name="notification_channel_name">ParkEase booking updates</string>
+    <string name="notification_channel_description">Booking confirmations, payment updates and parking reminders</string>
+    <string name="notify_booking_confirmed_title">Booking confirmed</string>
+    <string name="notify_booking_confirmed_message">Booking %1$s at %2$s is confirmed. Your parking slot is reserved.</string>
+    <string name="notify_payment_confirmed_title">Payment confirmed</string>
+    <string name="notify_payment_confirmed_message">Payment for booking %1$s at %2$s was successful.</string>
+    <string name="notify_booking_cancelled_title">Booking cancelled</string>
+    <string name="notify_booking_cancelled_message">Booking %1$s at %2$s was cancelled. Refund: %3$s.</string>
+    <string name="notify_booking_completed_title">Parking complete</string>
+    <string name="notify_booking_completed_message">Your parking at %1$s is complete. Final total: %2$s.</string>
+    <string name="notify_upcoming_title">Upcoming parking</string>
+    <string name="notify_upcoming_message">Your booking at %1$s starts soon. Slot %2$s is ready for you.</string>
+    <string name="notify_duration_title">Parking time reminder</string>
+    <string name="notify_duration_message">Your booked parking at %1$s ends soon. Extend or leave before your time is up.</string>
 
     <!-- Admin sample data -->
     <string name="admin_seed_button">Add sample parking data</string>

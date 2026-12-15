@@ -56,7 +56,7 @@ public class ReviewAdapter extends ListAdapter<Review, ReviewAdapter.Holder> {
     private static final DiffUtil.ItemCallback<Review> DIFF = new DiffUtil.ItemCallback<Review>() {
         @Override
         public boolean areItemsTheSame(@NonNull Review a, @NonNull Review b) {
-            return Objects.equals(a.getReviewerId(), b.getReviewerId());
+            return Objects.equals(a.getBookingId(), b.getBookingId());
         }
 
         @Override

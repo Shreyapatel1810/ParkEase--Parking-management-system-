@@ -48,6 +48,12 @@
         "blockedAt": {
           ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.val() === now"
         },
+        "fcmTokens": {
+          "$token": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        },
         "$other": {
           ".validate": false
         }
@@ -205,6 +211,8 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         "$notifId": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+          ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' || (data.exists() && newData.child('title').val() === data.child('title').val() && newData.child('message').val() === data.child('message').val() && newData.child('type').val() === data.child('type').val() && newData.child('bookingId').val() === data.child('bookingId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('isRead').isBoolean()) || (!data.exists() && auth.uid === $uid && newData.hasChildren(['title', 'message', 'type', 'bookingId', 'isRead', 'createdAt']) && newData.child('title').isString() && newData.child('message').isString() && newData.child('type').val().matches(/^(BOOKING_CONFIRMATION|PAYMENT_CONFIRMATION|BOOKING_CANCELLATION|BOOKING_COMPLETION|UPCOMING_REMINDER|DURATION_REMINDER)$/) && newData.child('bookingId').isString() && newData.child('isRead').val() === false && newData.child('createdAt').isNumber() && root.child('bookings').child(newData.child('bookingId').val()).child('userId').val() === $uid)",
           "isRead": {
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isBoolean()"
@@ -219,9 +227,9 @@
           "createdAt"
         ],
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-        "$reviewerId": {
-          ".write": "auth != null && auth.uid === $reviewerId",
-          ".validate": "newData.hasChildren(['userName', 'rating', 'createdAt']) && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && (!newData.child('comment').exists() || (newData.child('comment').isString() && newData.child('comment').val().length <= 500))"
+        "$bookingId": {
+          ".write": "auth != null && !data.exists() && auth.uid === root.child('bookings').child($bookingId).child('userId').val() && root.child('bookings').child($bookingId).child('locationId').val() === $locationId && root.child('bookings').child($bookingId).child('status').val() === 'COMPLETED'",
+          ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.hasChildren(['bookingId', 'reviewerId', 'userName', 'rating', 'createdAt']) && newData.child('bookingId').val() === $bookingId && newData.child('reviewerId').val() === auth.uid && newData.child('userName').isString() && newData.child('userName').val().length >= 1 && newData.child('userName').val().length <= 60 && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && newData.child('createdAt').isNumber() && (!newData.child('comment').exists() || (newData.child('comment').isString() && newData.child('comment').val().length <= 500)))"
         }
       }
     },
