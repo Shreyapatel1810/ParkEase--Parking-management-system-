@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 16 – One booking in the admin list. Used by AdminBookingAdapter. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                tools:text="PE-7K3D9Q" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                style="@style/Widget.ParkEase.Text.Badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Confirmed" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvPlace"
+            style="@style/Widget.ParkEase.Text.CardTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="SG Highway Central Parking · Slot A-07" />
+
+        <TextView
+            android:id="@+id/tvCustomer"
+            style="@style/Widget.ParkEase.Text.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Shreya Patel · GJ 01 AB 1234" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTime"
+                style="@style/Widget.ParkEase.Text.Caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                tools:text="Today · 10:00 AM – 12:00 PM" />
+
+            <TextView
+                android:id="@+id/tvAmount"
+                style="@style/Widget.ParkEase.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                tools:text="₹100" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -24,7 +24,6 @@ import com.journeyapps.barcodescanner.BarcodeResult;
 import com.journeyapps.barcodescanner.DefaultDecoderFactory;
 import com.parkease.app.R;
 import com.parkease.app.databinding.ActivityScanTicketBinding;
-import com.parkease.app.ui.common.BaseActivity;
 import com.parkease.app.utils.TicketCodec;
 
 import java.util.Collections;
@@ -38,7 +37,7 @@ import java.util.Collections;
  *
  * Camera permission: declared in AndroidManifest.xml and asked for at runtime here.
  */
-public class ScanTicketActivity extends BaseActivity {
+public class ScanTicketActivity extends com.parkease.app.ui.admin.BaseAdminActivity {
 
     private ActivityScanTicketBinding binding;
     private boolean torchOn;

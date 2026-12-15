@@ -52,8 +52,9 @@ public class PaymentAdapter extends ListAdapter<Payment, PaymentAdapter.Holder> 
         b.tvPlace.setText(c.getString(R.string.pay_history_item_place,
                 p.getLocationName() == null ? "—" : p.getLocationName(),
                 p.getSlotNumber() == null ? "—" : p.getSlotNumber()));
-        b.tvMethodDate.setText(c.getString(Payment.methodLabel(p.getMethod())) + " · "
-                + FormatUtils.dateTime(p.getCreatedAt()));
+        String method = c.getString(Payment.methodLabel(p.getMethod()));
+        if (p.isOverstay()) method = c.getString(R.string.pay_purpose_overstay) + " · " + method;
+        b.tvMethodDate.setText(method + " · " + FormatUtils.dateTime(p.getCreatedAt()));
         b.tvTxn.setText(p.getTransactionId());
         b.tvAmount.setText(FormatUtils.money(p.getAmount()));
         bindStatus(b.tvStatus, p.getStatus());

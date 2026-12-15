@@ -82,6 +82,8 @@ public class SlotSelectionActivity extends BaseActivity implements SlotGridAdapt
 
     // Step 10: the customer's vehicles
     private VehicleRepository vehicleRepository;
+    /** Step 17: pricing rules (SUV surcharge) – defaults until loaded from Firebase. */
+    private com.parkease.app.models.PricingPolicy pricing = new com.parkease.app.models.PricingPolicy();
     private List<Vehicle> vehicles = new ArrayList<>();
     @Nullable private Vehicle selectedVehicle;
     @Nullable private String pendingVehicleId;     // just added → select it
@@ -126,6 +128,16 @@ public class SlotSelectionActivity extends BaseActivity implements SlotGridAdapt
         locationRepository = new LocationRepository(this);
         slotRepository = new SlotRepository(this);
         vehicleRepository = new VehicleRepository(this);
+        new com.parkease.app.repository.PricingRepository(this).load(new DataCallback<com.parkease.app.models.PricingPolicy>() {
+            @Override
+            public void onSuccess(com.parkease.app.models.PricingPolicy p) {
+                pricing = p;
+                if (selectedSlot != null && binding != null) showSelected(selectedSlot);
+            }
+
+            @Override
+            public void onError(@NonNull String message) { }
+        });
 
         applyStatusBarPadding(binding.header.getRoot());
         applyStatusBarScrim(binding.statusBarScrim.getRoot());
@@ -408,10 +420,11 @@ public class SlotSelectionActivity extends BaseActivity implements SlotGridAdapt
         binding.selectedGroup.setVisibility(View.VISIBLE);
         binding.tvSelectedTitle.setText(getString(R.string.slots_selected_title, slot.getSlotNumber()));
         binding.tvSelectedPlace.setText(getString(R.string.slots_selected_place, slot.getFloorLabel(), slot.getZone()));
+        String type = selectedVehicle != null ? selectedVehicle.getVehicleType() : vehicleType;
         binding.tvSelectedInfo.setText(getString(R.string.slots_selected_info, vehicleLabel(),
-                FormatUtils.money(slot.getPricePerHour()), durationLabel(window.getMinutes())));
+                FormatUtils.money(pricing.hourlyRate(slot.getPricePerHour(), type)), durationLabel(window.getMinutes())));
         binding.tvSelectedId.setText(getString(R.string.slots_selected_id, slot.getId()));
-        binding.tvTotal.setText(FormatUtils.money(slot.getPricePerHour() * window.getHours()));
+        binding.tvTotal.setText(FormatUtils.money(pricing.bookingAmount(slot.getPricePerHour(), type, window.getMinutes())));
         binding.btnReserve.setEnabled(timeError == 0);
     }
 
@@ -437,7 +450,7 @@ public class SlotSelectionActivity extends BaseActivity implements SlotGridAdapt
         ParkingSlot slot = selectedSlot;
         TimeWindow chosen = window;
         binding.loading.show();
-        slotRepository.holdSlot(location, slot, chosen, selectedVehicle, new DataCallback<Booking>() {
+        slotRepository.holdSlot(location, slot, chosen, selectedVehicle, pricing, new DataCallback<Booking>() {
             @Override
             public void onSuccess(Booking booking) {
                 binding.loading.hide();

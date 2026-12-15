@@ -121,6 +121,39 @@
             android:name=".ui.admin.scan.VerifyTicketActivity"
             android:exported="false" />
 
+        <!-- Step 17: entry & exit management and pricing rules -->
+        <activity
+            android:name=".ui.admin.scan.GateActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminPricingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Step 16: admin management (role checked in BaseAdminActivity + database rules) -->
+        <activity
+            android:name=".ui.admin.location.AdminLocationsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.location.AdminLocationEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.admin.slot.AdminSlotsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.booking.AdminBookingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.booking.AdminBookingDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.user.AdminUsersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.user.AdminUserDetailActivity"
+            android:exported="false" />
+
         <!-- Step 5: admin dashboard (placeholder until the admin module) -->
         <activity
             android:name=".ui.admin.AdminMainActivity"

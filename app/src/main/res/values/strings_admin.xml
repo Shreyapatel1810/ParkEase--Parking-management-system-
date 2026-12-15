@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 16: admin management modules (locations, slots, bookings, users) -->
+<resources>
+    <!-- ===== Admin hub ===== -->
+    <string name="admin_manage_title">Management</string>
+    <string name="admin_menu_locations">Parking locations</string>
+    <string name="admin_menu_locations_sub">Add, edit, deactivate or delete places</string>
+    <string name="admin_menu_slots_sub">Slots are managed inside each location</string>
+    <string name="admin_menu_bookings">Bookings</string>
+    <string name="admin_menu_bookings_sub">Search, check and cancel bookings</string>
+    <string name="admin_menu_users">Customers</string>
+    <string name="admin_menu_users_sub">View customers and disable accounts</string>
+    <string name="admin_not_authorised">Only ParkEase admins can open this screen.</string>
+    <string name="admin_checking_access">Checking admin access…</string>
+
+    <!-- ===== Locations ===== -->
+    <string name="al_title">Parking locations</string>
+    <string name="al_subtitle">%1$d places</string>
+    <string name="al_search_hint">Search name, address or code</string>
+    <string name="al_add">Add location</string>
+    <string name="al_empty_title">No parking locations</string>
+    <string name="al_empty_msg">Add your first parking place, then add its slots.</string>
+    <string name="al_inactive">Inactive</string>
+    <string name="al_active_badge">Active</string>
+    <string name="al_item_meta">%1$s · %2$d slots · %3$d free</string>
+    <string name="al_item_rates">Car %1$s/h · Bike %2$s/h · %3$s–%4$s</string>
+    <string name="al_filter_all">All</string>
+    <string name="al_filter_active">Active</string>
+    <string name="al_filter_inactive">Inactive</string>
+    <string name="al_activate">Activate</string>
+    <string name="al_deactivate">Deactivate</string>
+    <string name="al_deactivate_title">Deactivate %1$s?</string>
+    <string name="al_deactivate_msg">Customers won\'t see this place and can\'t make new bookings. Existing bookings stay valid.</string>
+
+    <string name="ale_add_title">Add location</string>
+    <string name="ale_edit_title">Edit location</string>
+    <string name="ale_section_basic">Basic details</string>
+    <string name="ale_section_pricing">Prices &amp; hours</string>
+    <string name="ale_section_amenities">Facilities</string>
+    <string name="ale_section_photos">Photo</string>
+    <string name="ale_code">Location code</string>
+    <string name="ale_code_helper">3–8 capital letters/numbers, used in slot IDs (e.g. SGH01). Can\'t be changed later.</string>
+    <string name="ale_name">Name</string>
+    <string name="ale_address">Address</string>
+    <string name="ale_city">City</string>
+    <string name="ale_latitude">Latitude</string>
+    <string name="ale_longitude">Longitude</string>
+    <string name="ale_car_rate">Car rate (₹ per hour)</string>
+    <string name="ale_bike_rate">Bike rate (₹ per hour)</string>
+    <string name="ale_rate_helper">0 = not accepted</string>
+    <string name="ale_open">Opens</string>
+    <string name="ale_close">Closes</string>
+    <string name="ale_image_url">Photo URL (optional)</string>
+    <string name="ale_active">Visible to customers</string>
+    <string name="ale_active_sub">Turn off to hide this place and stop new bookings</string>
+    <string name="ale_save">Save location</string>
+    <string name="ale_saving">Saving…</string>
+    <string name="ale_saved">Location saved</string>
+    <string name="ale_manage_slots">Manage slots</string>
+    <string name="ale_delete">Delete location</string>
+    <string name="ale_stats">%1$d slots · %2$d available · %3$d under maintenance</string>
+
+    <string name="ale_err_code">Use 3–8 capital letters or numbers</string>
+    <string name="ale_err_code_taken">Another location already uses this code</string>
+    <string name="ale_err_name">Enter 3–80 characters</string>
+    <string name="ale_err_address">Enter the address</string>
+    <string name="ale_err_city">Enter the city</string>
+    <string name="ale_err_rate">Enter 0–1000</string>
+    <string name="ale_err_no_rate">At least one of car or bike rate must be above 0</string>
+    <string name="ale_err_coordinate">Enter a valid number</string>
+    <string name="ale_err_url">Enter a link starting with https://</string>
+
+    <string name="ale_delete_title">Delete %1$s?</string>
+    <string name="ale_delete_msg">This permanently removes the location, its %1$d slots and their schedules. Past bookings stay in the history.\n\nTo just hide it from customers, turn off \"Visible to customers\" instead.</string>
+    <string name="ale_delete_confirm_hint">Type the location code (%1$s) to confirm</string>
+    <string name="ale_delete_blocked">Can\'t delete: %1$d upcoming or active booking(s) use this place. Cancel them first, or deactivate the location.</string>
+    <string name="ale_deleted">Location deleted</string>
+    <string name="ale_discard_title">Discard changes?</string>
+    <string name="ale_discard">Discard</string>
+    <string name="ale_keep_editing">Keep editing</string>
+
+    <!-- ===== Slots ===== -->
+    <string name="as_title">Slots · %1$s</string>
+    <string name="as_total">Total</string>
+    <string name="as_available">Free</string>
+    <string name="as_reserved">Reserved</string>
+    <string name="as_occupied">Occupied</string>
+    <string name="as_maintenance">Maintenance</string>
+    <string name="as_tap_hint">Tap a slot to edit it or change its maintenance status</string>
+    <string name="as_add">Add slots</string>
+    <string name="as_empty_title">No slots yet</string>
+    <string name="as_empty_msg">Add slots so customers can book this place.</string>
+    <string name="as_floor_all">All floors</string>
+    <string name="as_floor_chip">Floor %1$s</string>
+
+    <string name="as_add_title">Add slots</string>
+    <string name="as_floor">Floor (e.g. G, 1, 2)</string>
+    <string name="as_zone">Zone (one letter, e.g. A)</string>
+    <string name="as_count">How many</string>
+    <string name="as_price">Price per hour (₹)</string>
+    <string name="as_type">Vehicle type</string>
+    <string name="as_add_confirm">Add</string>
+    <string name="as_added">%1$d slots added</string>
+    <string name="as_err_floor">Use 1–2 letters/numbers</string>
+    <string name="as_err_zone">Use one capital letter</string>
+    <string name="as_err_count">Enter 1–100</string>
+    <string name="as_err_zone_full">Zone %1$s on floor %2$s can only have 999 slots</string>
+
+    <string name="as_edit_title">Slot %1$s</string>
+    <string name="as_slot_number">Slot label (e.g. A-07)</string>
+    <string name="as_status_now">Current status: %1$s</string>
+    <string name="as_maintenance_switch">Under maintenance</string>
+    <string name="as_maintenance_sub">Customers can\'t book a slot under maintenance</string>
+    <string name="as_save">Save slot</string>
+    <string name="as_saved">Slot saved</string>
+    <string name="as_delete">Delete slot</string>
+    <string name="as_delete_title">Delete slot %1$s?</string>
+    <string name="as_delete_msg">The slot is removed from the layout. Past bookings keep their details.</string>
+    <string name="as_deleted">Slot deleted</string>
+    <string name="as_busy_blocked">Slot %1$s has %2$d upcoming or active booking(s). Cancel or finish them first.</string>
+    <string name="as_maintenance_warn_title">Put %1$s under maintenance?</string>
+    <string name="as_maintenance_warn_msg">%1$d upcoming booking(s) use this slot. They stay valid – move or cancel them from Bookings if the slot can\'t be used.</string>
+    <string name="as_err_occupied">A vehicle is parked in this slot – record its exit first.</string>
+    <string name="as_err_label">Enter a label</string>
+    <string name="as_err_price">Enter 0–1000</string>
+
+    <!-- ===== Bookings ===== -->
+    <string name="ab_title">All bookings</string>
+    <string name="ab_subtitle">%1$d bookings</string>
+    <string name="ab_search_hint">Code, customer, vehicle or place</string>
+    <string name="ab_filter_all">All</string>
+    <string name="ab_filter_pending">Pending payment</string>
+    <string name="ab_filter_confirmed">Confirmed</string>
+    <string name="ab_filter_active">Parked</string>
+    <string name="ab_filter_completed">Completed</string>
+    <string name="ab_filter_cancelled">Cancelled</string>
+    <string name="ab_filter_expired">Expired</string>
+    <string name="ab_empty_title">No bookings</string>
+    <string name="ab_empty_msg">Bookings made by customers appear here.</string>
+    <string name="ab_empty_search">No bookings match this search or filter.</string>
+    <string name="ab_item_place">%1$s · Slot %2$s</string>
+    <string name="ab_item_customer">%1$s · %2$s</string>
+
+    <string name="abd_title">Booking %1$s</string>
+    <string name="abd_customer">Customer</string>
+    <string name="abd_vehicle">Vehicle</string>
+    <string name="abd_place">Location &amp; slot</string>
+    <string name="abd_time">Booked time</string>
+    <string name="abd_amount">Amount</string>
+    <string name="abd_payment">Payment</string>
+    <string name="abd_gate">Entry / exit</string>
+    <string name="abd_created">Created</string>
+    <string name="abd_cancellation">Cancellation</string>
+    <string name="abd_cancel_value">%1$s\nRefund %2$s</string>
+    <string name="abd_cancelled_by_admin">By admin: %1$s</string>
+    <string name="abd_cancelled_by_customer">By the customer</string>
+    <string name="abd_open_gate">Open gate check</string>
+    <string name="abd_view_customer">View customer</string>
+    <string name="abd_cancel">Cancel booking</string>
+    <string name="abd_cancel_title">Cancel booking %1$s?</string>
+    <string name="abd_cancel_reason">Reason (shown to the customer)</string>
+    <string name="abd_refund_title">Refund</string>
+    <string name="abd_refund_full">Full refund (%1$s)</string>
+    <string name="abd_refund_policy">As per cancellation policy (%1$s)</string>
+    <string name="abd_refund_none">No refund</string>
+    <string name="abd_refund_cash">Cash at parking – nothing was paid, so no refund.</string>
+    <string name="abd_cancel_confirm">Cancel booking</string>
+    <string name="abd_cancelled">Booking cancelled. Refund %1$s</string>
+    <string name="abd_err_reason">Enter a reason (3–200 characters)</string>
+    <string name="abd_err_cannot_cancel">Only bookings waiting for payment or confirmed (not parked) can be cancelled.</string>
+    <string name="abd_notify_title">Booking cancelled by ParkEase</string>
+    <string name="abd_notify_msg">Your booking %1$s at %2$s was cancelled. Reason: %3$s. Refund: %4$s.</string>
+
+    <!-- ===== Users ===== -->
+    <string name="au_title">Customers</string>
+    <string name="au_subtitle">%1$d customers</string>
+    <string name="au_search_hint">Name, email or phone</string>
+    <string name="au_filter_all">All</string>
+    <string name="au_filter_active">Active</string>
+    <string name="au_filter_disabled">Disabled</string>
+    <string name="au_empty_title">No customers</string>
+    <string name="au_empty_msg">Customers appear here after they register.</string>
+    <string name="au_empty_search">No customers match this search.</string>
+    <string name="au_disabled_badge">Disabled</string>
+    <string name="au_active_badge">Active</string>
+
+    <string name="aud_title">Customer</string>
+    <string name="aud_joined">Joined %1$s</string>
+    <string name="aud_bookings">Bookings</string>
+    <string name="aud_completed">Completed</string>
+    <string name="aud_spent">Paid</string>
+    <string name="aud_vehicles">Vehicles</string>
+    <string name="aud_no_vehicles">No vehicles saved</string>
+    <string name="aud_recent">Bookings</string>
+    <string name="aud_no_bookings">No bookings yet</string>
+    <string name="aud_disabled_info">Disabled %1$s\nReason: %2$s</string>
+    <string name="aud_disable">Disable account</string>
+    <string name="aud_enable">Enable account</string>
+    <string name="aud_disable_title">Disable %1$s\'s account?</string>
+    <string name="aud_disable_msg">They will be logged out and can\'t log in or make new bookings. %1$d upcoming booking(s) stay valid – cancel them from Bookings if needed.</string>
+    <string name="aud_disable_reason">Reason</string>
+    <string name="aud_disable_confirm">Disable</string>
+    <string name="aud_enable_title">Enable %1$s\'s account?</string>
+    <string name="aud_enable_msg">They will be able to log in and book again.</string>
+    <string name="aud_enable_confirm">Enable</string>
+    <string name="aud_disabled">Account disabled</string>
+    <string name="aud_enabled">Account enabled</string>
+    <string name="aud_err_admin">Admin accounts can\'t be disabled here.</string>
+    <string name="aud_notify_disabled_title">Account disabled</string>
+    <string name="aud_notify_disabled_msg">Your ParkEase account was disabled. Reason: %1$s</string>
+</resources>

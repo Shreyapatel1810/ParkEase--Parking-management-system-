@@ -33,6 +33,8 @@ public class User {
     private long createdAt;     // server time in milliseconds
     private long updatedAt;     // server time of the last profile edit (0 = never edited)
     private String photo;       // small JPEG encoded as Base64 text, or null for no photo
+    private String blockedReason; // Step 16: why an admin disabled the account
+    private long blockedAt;       // when it was disabled (server time)
 
     /** Required by Firebase. */
     public User() { }
@@ -73,6 +75,12 @@ public class User {
 
     public String getPhoto() { return photo; }
     public void setPhoto(String photo) { this.photo = photo; }
+
+    public String getBlockedReason() { return blockedReason; }
+    public void setBlockedReason(String blockedReason) { this.blockedReason = blockedReason; }
+
+    public long getBlockedAt() { return blockedAt; }
+    public void setBlockedAt(long blockedAt) { this.blockedAt = blockedAt; }
 
     // ------------------------------------------------------------------ helpers (not saved)
 

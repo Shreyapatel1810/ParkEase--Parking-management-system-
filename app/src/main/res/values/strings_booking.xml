@@ -42,6 +42,7 @@
 
     <!-- Reservation result -->
     <string name="slot_err_taken">Sorry, someone just reserved this slot for that time. Please choose another slot.</string>
+    <string name="slot_err_location_inactive">This parking place isn\'t taking bookings right now.</string>
     <string name="slot_err_maintenance">This slot is under maintenance and can\'t be booked.</string>
     <string name="hold_title">Slot %1$s is reserved for you</string>
     <string name="hold_message">%1$s\n%2$s\nTotal: %3$s · Code %4$s\n\nThe server confirmed this slot is free and is holding it for you until %5$s. Pay in the next step to confirm it.</string>

@@ -105,4 +105,13 @@ public final class FormatUtils {
     public static String dateTime(long millis) {
         return toZoned(millis).format(DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a", Locale.ENGLISH));
     }
+
+    /** 45 → "45 min", 135 → "2 h 15 min", 120 → "2 h". */
+    @NonNull
+    public static String minutes(@NonNull android.content.Context c, long minutes) {
+        long m = Math.max(0, minutes);
+        if (m < 60) return c.getString(com.parkease.app.R.string.mb_minutes, (int) m);
+        if (m % 60 == 0) return c.getString(com.parkease.app.R.string.duration_hours, String.valueOf(m / 60));
+        return c.getString(com.parkease.app.R.string.mb_hours_minutes, (int) (m / 60), (int) (m % 60));
+    }
 }

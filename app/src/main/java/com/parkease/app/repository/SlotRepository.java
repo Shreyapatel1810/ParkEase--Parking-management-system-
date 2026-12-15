@@ -55,6 +55,24 @@ public class SlotRepository {
 
     // ================================================================== reading (live)
 
+    /** Step 17: one slot's status (AVAILABLE / OCCUPIED …), live – used at the entry gate. */
+    @NonNull
+    public Subscription observeSlotStatus(@NonNull String locationId, @NonNull String slotId,
+                                          @NonNull DataCallback<String> callback) {
+        return Subscription.listen(db().child(Constants.NODE_SLOTS).child(locationId).child(slotId).child("status"),
+                new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        callback.onSuccess(snapshot.getValue(String.class));
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onError(FirebaseErrorMapper.fromDatabase(context, error));
+                    }
+                });
+    }
+
     /** All slots of a location, updated live (statuses change when cars enter/leave). */
     @NonNull
     public Subscription observeSlots(@NonNull String locationId, @NonNull DataCallback<List<ParkingSlot>> callback) {
@@ -147,6 +165,7 @@ public class SlotRepository {
      */
     public void holdSlot(@NonNull ParkingLocation location, @NonNull ParkingSlot slot,
                          @NonNull TimeWindow window, @NonNull Vehicle vehicle,
+                         @NonNull com.parkease.app.models.PricingPolicy pricing,
                          @NonNull DataCallback<Booking> callback) {
         if (!FirebaseHelper.isConfigured(context)) {
             callback.onError(context.getString(R.string.err_firebase_not_configured));
@@ -170,6 +189,10 @@ public class SlotRepository {
             callback.onError(context.getString(R.string.slot_err_maintenance));
             return;
         }
+        if (!location.isActive()) {          // Step 16: deactivated by the admin
+            callback.onError(context.getString(R.string.slot_err_location_inactive));
+            return;
+        }
         // A bike can't take a car slot (and cars/SUVs can't take bike slots)
         if (!vehicle.getSlotType().equals(slot.getVehicleType())) {
             callback.onError(context.getString(R.string.err_generic));
@@ -189,21 +212,23 @@ public class SlotRepository {
                         }
                     }
                     // Step 2: atomic write, verified by the server rules
-                    writeHold(me, location, slot, window, vehicle, callback);
+                    writeHold(me, location, slot, window, vehicle, pricing, callback);
                 })
                 .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.fromDatabase(context, e)));
     }
 
     private void writeHold(@NonNull FirebaseUser me, @NonNull ParkingLocation location,
                            @NonNull ParkingSlot slot, @NonNull TimeWindow window,
-                           @NonNull Vehicle vehicle, @NonNull DataCallback<Booking> callback) {
+                           @NonNull Vehicle vehicle, @NonNull com.parkease.app.models.PricingPolicy pricing,
+                           @NonNull DataCallback<Booking> callback) {
         String bookingId = db().child(Constants.NODE_BOOKINGS).push().getKey();
         if (bookingId == null) {
             callback.onError(context.getString(R.string.err_generic));
             return;
         }
         long holdUntil = System.currentTimeMillis() + Constants.HOLD_MINUTES * 60_000L;
-        double amount = Math.round(slot.getPricePerHour() * window.getHours() * 100) / 100.0;
+        // Step 17: hourly rate by vehicle type (SUVs pay the configured surcharge)
+        double amount = pricing.bookingAmount(slot.getPricePerHour(), vehicle.getVehicleType(), window.getMinutes());
         String code = newBookingCode();
 
         Map<String, Object> updates = new HashMap<>();

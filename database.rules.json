@@ -28,7 +28,7 @@
           ".validate": "(!data.exists() && newData.val() === 'customer') || (data.exists() && newData.val() === data.val())"
         },
         "blocked": {
-          ".validate": "newData.isBoolean() && ((!data.exists() && newData.val() === false) || newData.val() === data.val() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+          ".validate": "newData.isBoolean() && ((!data.exists() && newData.val() === false) || newData.val() === data.val() || (root.child('users').child(auth.uid).child('role').val() === 'admin' && (newData.val() === false || data.parent().child('role').val() !== 'admin')))"
         },
         "createdAt": {
           ".validate": "(!data.exists() && newData.val() === now) || newData.val() === data.val()"
@@ -38,6 +38,15 @@
         },
         "photo": {
           ".validate": "newData.isString() && newData.val().beginsWith('/9j/') && newData.val().length < 200000"
+        },
+        "blockedReason": {
+          ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.isString() && newData.val().length <= 200"
+        },
+        "blockedBy": {
+          ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.val() === auth.uid"
+        },
+        "blockedAt": {
+          ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.val() === now"
         },
         "$other": {
           ".validate": false
@@ -66,13 +75,35 @@
       ".read": "auth != null",
       ".indexOn": [
         "city",
-        "active"
+        "active",
+        "code"
       ],
       "$locationId": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         ".validate": "newData.hasChildren(['name', 'address', 'city', 'carRatePerHour', 'totalSlots', 'availableSlots', 'active'])",
         "availableSlots": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= newData.parent().child('totalSlots').val()"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{3,8}$/) && (!data.exists() || data.val() === newData.val())"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 80"
+        },
+        "carRatePerHour": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "bikeRatePerHour": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "openTime": {
+          ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+        },
+        "closeTime": {
+          ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+        },
+        "active": {
+          ".validate": "newData.isBoolean()"
         }
       }
     },
@@ -81,7 +112,10 @@
       "$locationId": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         "$slotId": {
-          ".validate": "newData.hasChildren(['slotNumber', 'vehicleType', 'status', 'pricePerHour']) && newData.child('status').val().matches(/^(AVAILABLE|RESERVED|OCCUPIED|MAINTENANCE)$/) && newData.child('vehicleType').val().matches(/^(CAR|BIKE)$/)"
+          ".validate": "newData.hasChildren(['slotNumber', 'vehicleType', 'status', 'pricePerHour']) && newData.child('status').val().matches(/^(AVAILABLE|RESERVED|OCCUPIED|MAINTENANCE)$/) && newData.child('vehicleType').val().matches(/^(CAR|BIKE)$/)",
+          "pricePerHour": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+          }
         }
       }
     },
@@ -92,7 +126,7 @@
           "$slotId": {
             "$time": {
               ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || !data.exists() || data.child('userId').val() === auth.uid || (data.child('status').val() === 'HOLD' && data.child('holdUntil').val() < now))",
-              ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.hasChildren(['bookingId', 'userId', 'status', 'holdUntil']) && newData.child('userId').val() === auth.uid && newData.parent().parent().parent().parent().parent().child('bookings').child(newData.child('bookingId').val()).child('userId').val() === auth.uid && ((newData.child('status').val() === 'HOLD' && newData.child('holdUntil').val() > now && newData.child('holdUntil').val() <= now + 900000 && $time.matches(/^([01][0-9]|2[0-3])(00|30)$/) && root.child('slots').child($locationId).child($slotId).exists() && root.child('slots').child($locationId).child($slotId).child('status').val() !== 'MAINTENANCE') || (newData.child('status').val() === 'BOOKED' && data.child('status').val() === 'HOLD' && data.child('bookingId').val() === newData.child('bookingId').val() && data.child('holdUntil').val() > now && newData.parent().parent().parent().parent().parent().child('bookings').child(newData.child('bookingId').val()).child('status').val() === 'CONFIRMED')))"
+              ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.hasChildren(['bookingId', 'userId', 'status', 'holdUntil']) && newData.child('userId').val() === auth.uid && newData.parent().parent().parent().parent().parent().child('bookings').child(newData.child('bookingId').val()).child('userId').val() === auth.uid && ((newData.child('status').val() === 'HOLD' && root.child('users').child(auth.uid).child('blocked').val() !== true && root.child('locations').child($locationId).child('active').val() === true && newData.child('holdUntil').val() > now && newData.child('holdUntil').val() <= now + 900000 && $time.matches(/^([01][0-9]|2[0-3])(00|30)$/) && root.child('slots').child($locationId).child($slotId).exists() && root.child('slots').child($locationId).child($slotId).child('status').val() !== 'MAINTENANCE') || (newData.child('status').val() === 'BOOKED' && data.child('status').val() === 'HOLD' && data.child('bookingId').val() === newData.child('bookingId').val() && data.child('holdUntil').val() > now && newData.parent().parent().parent().parent().parent().child('bookings').child(newData.child('bookingId').val()).child('status').val() === 'CONFIRMED')))"
             }
           }
         }
@@ -108,7 +142,7 @@
       ],
       "$bookingId": {
         ".read": "auth != null && data.child('userId').val() === auth.uid",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT') || (data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && !newData.exists()) || (data.child('userId').val() === auth.uid && newData.child('userId').val() === auth.uid && ((data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CONFIRMED' && data.child('holdUntil').val() > now && newData.child('confirmedAt').val() === now && newData.child('paymentId').isString() && newData.parent().parent().child('payments').child(newData.child('paymentId').val()).child('bookingId').val() === $bookingId && newData.parent().parent().child('payments').child(newData.child('paymentId').val()).child('status').val().matches(/^(SUCCESS|PENDING)$/) && newData.parent().parent().child('payments').child(newData.child('paymentId').val()).child('method').val() === newData.child('paymentMethod').val()) && newData.child('ticketToken').isString() || (data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'EXPIRED' && data.child('holdUntil').val() <= now) || (data.child('status').val() === 'CONFIRMED' && newData.child('status').val() === 'CANCELLED' && data.child('startTime').val() > now && newData.child('cancelledAt').val() === now && newData.child('refundAmount').isNumber() && newData.child('refundAmount').val() >= 0 && newData.child('refundAmount').val() <= data.child('amount').val() && (data.child('paymentMethod').val() !== 'CASH' || newData.child('refundAmount').val() === 0)) || (data.child('status').val() === 'CONFIRMED' && newData.child('status').val() === 'EXPIRED' && data.child('startTime').val() + 900000 < now))))",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && root.child('users').child(auth.uid).child('blocked').val() !== true) || (data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && !newData.exists()) || (data.child('userId').val() === auth.uid && newData.child('userId').val() === auth.uid && ((data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CONFIRMED' && data.child('holdUntil').val() > now && newData.child('confirmedAt').val() === now && newData.child('paymentId').isString() && newData.parent().parent().child('payments').child(newData.child('paymentId').val()).child('bookingId').val() === $bookingId && newData.parent().parent().child('payments').child(newData.child('paymentId').val()).child('status').val().matches(/^(SUCCESS|PENDING)$/) && newData.parent().parent().child('payments').child(newData.child('paymentId').val()).child('method').val() === newData.child('paymentMethod').val()) && newData.child('ticketToken').isString() || (data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'EXPIRED' && data.child('holdUntil').val() <= now) || (data.child('status').val() === 'CONFIRMED' && newData.child('status').val() === 'CANCELLED' && data.child('startTime').val() > now && newData.child('cancelledAt').val() === now && newData.child('refundAmount').isNumber() && newData.child('refundAmount').val() >= 0 && newData.child('refundAmount').val() <= data.child('amount').val() && (data.child('paymentMethod').val() !== 'CASH' || newData.child('refundAmount').val() === 0)) || (data.child('status').val() === 'CONFIRMED' && newData.child('status').val() === 'EXPIRED' && data.child('startTime').val() + 900000 < now))))",
         ".validate": "!newData.exists() || root.child('users').child(auth.uid).child('role').val() === 'admin' || (newData.hasChildren(['bookingCode', 'userId', 'locationId', 'slotId', 'vehicleId', 'vehicleNumber', 'vehicleType', 'startTime', 'endTime', 'status', 'amount', 'holdUntil', 'createdAt']) && ((!data.exists() && root.child('vehicles').child(auth.uid).child(newData.child('vehicleId').val()).child('registrationNumber').val() === newData.child('vehicleNumber').val() && newData.child('endTime').val() > newData.child('startTime').val() && newData.child('startTime').val() > now - 1800000 && newData.child('endTime').val() - newData.child('startTime').val() <= 43200000 && newData.child('amount').isNumber() && newData.child('holdUntil').val() <= now + 900000) || (data.exists() && newData.child('slotId').val() === data.child('slotId').val() && newData.child('locationId').val() === data.child('locationId').val() && newData.child('vehicleId').val() === data.child('vehicleId').val() && newData.child('startTime').val() === data.child('startTime').val() && newData.child('endTime').val() === data.child('endTime').val() && newData.child('amount').val() === data.child('amount').val() && newData.child('bookingCode').val() === data.child('bookingCode').val() && (!data.child('paymentId').exists() || (newData.child('paymentId').val() === data.child('paymentId').val() && newData.child('paymentMethod').val() === data.child('paymentMethod').val())))))",
         "ticketToken": {
           ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/) && (!data.exists() || newData.val() === data.val() || root.child('users').child(auth.uid).child('role').val() === 'admin')"
@@ -124,6 +158,12 @@
         },
         "exitBy": {
           ".validate": "newData.val() === auth.uid && (!data.exists() || data.val() === newData.val())"
+        },
+        "cancelledBy": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "cancelReason": {
+          ".validate": "root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.isString() && newData.val().length <= 200"
         }
       }
     },
@@ -187,7 +227,36 @@
     },
     "appConfig": {
       ".read": "auth != null",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "pricing": {
+        "billingIncrementMinutes": {
+          ".validate": "newData.val() === 15 || newData.val() === 30 || newData.val() === 60"
+        },
+        "graceMinutes": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+        },
+        "overdueMultiplier": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+        },
+        "suvSurchargePercent": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+        },
+        "maxDailyEnabled": {
+          ".validate": "newData.isBoolean()"
+        },
+        "maxDailyCar": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000"
+        },
+        "maxDailySuv": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000"
+        },
+        "maxDailyBike": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     },
     "promotions": {
       ".read": "auth != null",

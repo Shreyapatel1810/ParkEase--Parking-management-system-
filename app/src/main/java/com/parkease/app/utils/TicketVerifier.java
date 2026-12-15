@@ -17,7 +17,8 @@ import com.parkease.app.models.Payment;
  *  2. Booking status: cancelled / expired / completed / unpaid hold
  *  3. Payment: linked, belongs to this booking, successful or cash-due
  *  4. Time: entry allowed from 30 min before the start until the end time
- *  5. CONFIRMED → ready for ENTRY,  ACTIVE (parked) → ready for EXIT
+ *  5. Slot: can't enter while another vehicle still occupies the slot (Step 17)
+ *  6. CONFIRMED → ready for ENTRY,  ACTIVE (parked) → ready for EXIT
  */
 public final class TicketVerifier {
 
@@ -31,7 +32,8 @@ public final class TicketVerifier {
         EXPIRED,
         ALREADY_COMPLETED,   // vehicle already left – exit was recorded
         TOO_EARLY,           // more than 30 minutes before the start
-        ENDED                // booking time is over and the vehicle never entered
+        ENDED,               // booking time is over and the vehicle never entered
+        SLOT_OCCUPIED        // another vehicle is still parked in the booked slot (overstay)
     }
 
     public static final class Result {
@@ -64,6 +66,16 @@ public final class TicketVerifier {
     @NonNull
     public static Result verify(@Nullable Booking booking, @Nullable Payment payment,
                                 @Nullable String scannedToken, boolean manualLookup, long now) {
+        return verify(booking, payment, scannedToken, manualLookup, null, now);
+    }
+
+    /**
+     * @param slotStatus the booked slot's current status from Firebase (null = unknown)
+     */
+    @NonNull
+    public static Result verify(@Nullable Booking booking, @Nullable Payment payment,
+                                @Nullable String scannedToken, boolean manualLookup,
+                                @Nullable String slotStatus, long now) {
         if (booking == null) return of(Verdict.INVALID_TICKET);
         if (!manualLookup && !TicketCodec.tokensMatch(scannedToken, booking.getTicketToken())) {
             return of(Verdict.INVALID_TICKET);
@@ -102,6 +114,8 @@ public final class TicketVerifier {
             return new Result(Verdict.TOO_EARLY, cashDue, 0, mins);
         }
         if (now >= booking.getEndTime()) return of(Verdict.ENDED);
+        // The booking is CONFIRMED (not parked), so an OCCUPIED slot means someone else is in it
+        if (Constants.SLOT_OCCUPIED.equals(slotStatus)) return new Result(Verdict.SLOT_OCCUPIED, cashDue, 0, 0);
         return new Result(Verdict.READY_FOR_ENTRY, cashDue, 0, 0);
     }
 

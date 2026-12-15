@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 15: admin navigation drawer (AdminMainActivity) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group
+        android:id="@+id/group_main"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_admin_dashboard"
+            android:checked="true"
+            android:icon="@drawable/ic_dashboard"
+            android:title="@string/nav_admin_dashboard" />
+        <item
+            android:id="@+id/nav_admin_parking"
+            android:icon="@drawable/ic_location"
+            android:title="@string/nav_admin_parking" />
+        <item
+            android:id="@+id/nav_admin_slots"
+            android:icon="@drawable/ic_grid"
+            android:title="@string/nav_admin_slots" />
+        <item
+            android:id="@+id/nav_admin_bookings"
+            android:icon="@drawable/ic_bookings"
+            android:title="@string/nav_admin_bookings" />
+        <item
+            android:id="@+id/nav_admin_users"
+            android:icon="@drawable/ic_profile"
+            android:title="@string/nav_admin_users" />
+        <item
+            android:id="@+id/nav_admin_reports"
+            android:icon="@drawable/ic_bar_chart"
+            android:title="@string/nav_admin_reports" />
+        <item
+            android:id="@+id/nav_admin_profile"
+            android:icon="@drawable/ic_profile"
+            android:title="@string/nav_admin_profile" />
+    </group>
+
+    <item android:title="@string/nav_admin_tools">
+        <menu>
+            <item
+                android:id="@+id/nav_admin_gate"
+                android:icon="@drawable/ic_car"
+                android:title="@string/nav_admin_gate" />
+            <item
+                android:id="@+id/nav_admin_pricing"
+                android:icon="@drawable/ic_rupee"
+                android:title="@string/nav_admin_pricing" />
+            <item
+                android:id="@+id/nav_admin_scan"
+                android:icon="@drawable/ic_qr_scan"
+                android:title="@string/nav_admin_scan" />
+            <item
+                android:id="@+id/nav_admin_seed"
+                android:icon="@drawable/ic_add"
+                android:title="@string/nav_admin_seed" />
+            <item
+                android:id="@+id/nav_admin_logout"
+                android:icon="@drawable/ic_logout"
+                android:title="@string/nav_admin_logout" />
+        </menu>
+    </item>
+</menu>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 15: admin dashboard -->
+<resources>
+    <string name="admin_verify_offline">Connect to the internet – admin access is checked with the server each time.</string>
+
+    <!-- Navigation drawer -->
+    <string name="nav_admin_dashboard">Dashboard</string>
+    <string name="nav_admin_parking">Parking</string>
+    <string name="nav_admin_slots">Slots</string>
+    <string name="nav_admin_bookings">Bookings</string>
+    <string name="nav_admin_users">Users</string>
+    <string name="nav_admin_reports">Reports</string>
+    <string name="nav_admin_profile">Profile</string>
+    <string name="nav_admin_scan">Scan ticket</string>
+    <string name="nav_admin_seed">Add sample data</string>
+    <string name="nav_admin_logout">Log out</string>
+    <string name="nav_admin_tools">Tools</string>
+    <string name="nav_open">Open menu</string>
+    <string name="nav_close">Close menu</string>
+    <string name="nav_admin_badge">ADMIN</string>
+
+    <!-- Header -->
+    <string name="dash_greeting">Hello, %1$s</string>
+    <string name="dash_subtitle">ParkEase admin · %1$s</string>
+    <string name="dash_refresh">Refresh</string>
+    <string name="dash_updated">Updated %1$s</string>
+    <string name="dash_refreshed">Statistics updated</string>
+    <string name="dash_loading">Loading statistics…</string>
+
+    <!-- Occupancy -->
+    <string name="dash_occupancy">Occupancy right now</string>
+    <string name="dash_occupancy_detail">%1$d of %2$d usable slots in use · %3$d under maintenance</string>
+    <string name="dash_percent">%1$d%%</string>
+
+    <!-- Stat cards -->
+    <string name="dash_overview">Overview</string>
+    <string name="dash_customers">Customers</string>
+    <string name="dash_customers_sub">%1$d disabled</string>
+    <string name="dash_locations">Parking locations</string>
+    <string name="dash_locations_sub">%1$d active</string>
+    <string name="dash_total_slots">Total slots</string>
+    <string name="dash_total_slots_sub">%1$d maintenance</string>
+    <string name="dash_available">Available</string>
+    <string name="dash_available_sub">Free to book now</string>
+    <string name="dash_occupied">Occupied</string>
+    <string name="dash_occupied_sub">Vehicles parked</string>
+    <string name="dash_reserved">Reserved</string>
+    <string name="dash_reserved_sub">Booked now or within 30 min</string>
+    <string name="dash_bookings">Total bookings</string>
+    <string name="dash_bookings_sub">%1$d made today</string>
+    <string name="dash_revenue">Today\'s revenue</string>
+    <string name="dash_revenue_sub">Simulated payments, after refunds</string>
+
+    <!-- Charts -->
+    <string name="dash_chart_bookings">Confirmed bookings · last 7 days</string>
+    <string name="dash_chart_empty">No confirmed bookings in the last 7 days.</string>
+    <string name="dash_chart_slots">Slot status</string>
+
+    <!-- Lists -->
+    <string name="dash_recent_bookings">Recent bookings</string>
+    <string name="dash_no_bookings">No bookings yet.</string>
+    <string name="dash_recent_activity">Recent activity</string>
+    <string name="dash_no_activity">Nothing has happened yet.</string>
+    <string name="dash_see_all">See all</string>
+    <string name="dash_empty_title">No parking data yet</string>
+    <string name="dash_empty_msg">Add a parking location (or the sample data) to see statistics here.</string>
+    <string name="dash_add_location">Add parking location</string>
+
+    <!-- Slots picker / reports -->
+    <string name="dash_pick_location">Choose a location</string>
+    <string name="dash_pick_location_item">%1$s · %2$d slots</string>
+    <string name="dash_no_locations">Add a parking location first.</string>
+    <string name="dash_reports_title">Reports</string>
+    <string name="dash_reports_msg">Detailed reports (revenue, occupancy and booking trends with export) are added in the Reports step. The dashboard already shows today\'s figures and the last 7 days.</string>
+
+    <!-- Time ago -->
+    <string name="ago_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <string name="ago_days">%1$d d ago</string>
+</resources>

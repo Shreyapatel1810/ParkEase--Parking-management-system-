@@ -47,6 +47,15 @@ public class Booking {
     private long exitTime;         // set by staff when the vehicle leaves
     private String entryBy;        // staff uid
     private String exitBy;
+    private String cancelledBy;    // Step 16: admin uid when ParkEase cancelled it (null = the customer)
+    private String cancelReason;
+    // Step 17: the final bill, saved when the vehicle leaves
+    private long actualMinutes;    // entry → exit
+    private long overdueMinutes;   // after the booked end time
+    private double overdueCharge;
+    private double finalCharge;    // total for the visit (booked price + overdue, capped)
+    private double extraCharge;    // collected at the exit gate on top of the booked price
+    private String extraPaymentId; // the simulated payment for that extra charge
 
     /** Required by Firebase. */
     public Booking() { }
@@ -131,6 +140,30 @@ public class Booking {
 
     public String getExitBy() { return exitBy; }
     public void setExitBy(String exitBy) { this.exitBy = exitBy; }
+
+    public String getCancelledBy() { return cancelledBy; }
+    public void setCancelledBy(String cancelledBy) { this.cancelledBy = cancelledBy; }
+
+    public String getCancelReason() { return cancelReason; }
+    public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
+
+    public long getActualMinutes() { return actualMinutes; }
+    public void setActualMinutes(long v) { actualMinutes = v; }
+
+    public long getOverdueMinutes() { return overdueMinutes; }
+    public void setOverdueMinutes(long v) { overdueMinutes = v; }
+
+    public double getOverdueCharge() { return overdueCharge; }
+    public void setOverdueCharge(double v) { overdueCharge = v; }
+
+    public double getFinalCharge() { return finalCharge; }
+    public void setFinalCharge(double v) { finalCharge = v; }
+
+    public double getExtraCharge() { return extraCharge; }
+    public void setExtraCharge(double v) { extraCharge = v; }
+
+    public String getExtraPaymentId() { return extraPaymentId; }
+    public void setExtraPaymentId(String v) { extraPaymentId = v; }
 
     /** Confirmed or parked – the QR ticket can be used at the gate. */
     @Exclude

@@ -10,16 +10,23 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ServerValue;
+import com.google.firebase.database.ValueEventListener;
 import com.parkease.app.R;
+import com.parkease.app.models.AdminActivity;
 import com.parkease.app.models.Booking;
 import com.parkease.app.models.Payment;
+import com.parkease.app.models.PricingPolicy;
 import com.parkease.app.utils.Constants;
 import com.parkease.app.utils.FirebaseErrorMapper;
 import com.parkease.app.utils.FirebaseHelper;
+import com.parkease.app.utils.FormatUtils;
 import com.parkease.app.utils.NetworkUtils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -78,34 +85,162 @@ public class GateRepository {
         u.put(b + "/status", Constants.BOOKING_ACTIVE);
         u.put(b + "/entryTime", ServerValue.TIMESTAMP);
         u.put(b + "/entryBy", uid);
-        u.put(slotStatusPath(booking), "OCCUPIED");
+        u.put(slotStatusPath(booking), Constants.SLOT_OCCUPIED);
         u.put(newLogPath(), log(booking, Constants.GATE_ENTRY, uid, false));
         apply(u, R.string.gate_err_entry_duplicate, callback);
     }
 
     /**
-     * Records that the vehicle has left.
-     * @param payment the booking's payment – a cash payment still PENDING is marked collected
+     * Records that the vehicle has left (Step 17: with the final bill), in ONE atomic update:
+     * <pre>
+     * bookings/{id}: ACTIVE → COMPLETED, exitTime, exitBy, actualMinutes, overdueMinutes,
+     *                overdueCharge, finalCharge, extraCharge, extraPaymentId
+     * slots/{loc}/{slot}/status = AVAILABLE           (slot released)
+     * slotSchedule … blocks after the exit = deleted  (unused booked time can be booked again)
+     * payments/{txn}  cash PENDING → SUCCESS          (cash collected)
+     * payments/{new}  extra overdue charge (SUCCESS, simulated, cash at the gate)
+     * entryExitLogs/{id} EXIT with duration and charges
+     * notifications/{customer} receipt
+     * </pre>
+     * @param settlement the bill from PricingPolicy.settle (worked out at the moment of exit)
      */
-    public void recordExit(@NonNull Booking booking, @Nullable Payment payment, @NonNull DataCallback<Void> callback) {
+    public void recordExit(@NonNull Booking booking, @Nullable Payment payment,
+                           @NonNull PricingPolicy.Settlement settlement, @NonNull DataCallback<Void> callback) {
         if (!ready(callback)) return;
         String uid = staffUid();
+        long now = System.currentTimeMillis();
         String b = Constants.NODE_BOOKINGS + "/" + booking.getId();
         boolean collectCash = payment != null && payment.isPending()
                 && Constants.PAYMENT_CASH.equals(payment.getMethod());
+
         Map<String, Object> u = new HashMap<>();
         u.put(b + "/status", Constants.BOOKING_COMPLETED);
         u.put(b + "/exitTime", ServerValue.TIMESTAMP);
         u.put(b + "/exitBy", uid);
-        u.put(slotStatusPath(booking), "AVAILABLE");
+        u.put(b + "/actualMinutes", settlement.actualMinutes);
+        u.put(b + "/overdueMinutes", settlement.overdueMinutes);
+        u.put(b + "/overdueCharge", settlement.overdueCharge);
+        u.put(b + "/finalCharge", settlement.finalCharge);
+        u.put(b + "/extraCharge", settlement.extraDue);
+
+        // Release the slot now, and the rest of the booked time if leaving early
+        u.put(slotStatusPath(booking), Constants.SLOT_AVAILABLE);
+        for (String path : futureBlockPaths(booking, now)) u.put(path, null);
+
         if (collectCash) {
             String p = Constants.NODE_PAYMENTS + "/" + payment.getTransactionId();
             u.put(p + "/status", Constants.PAYMENT_SUCCESS);
             u.put(p + "/collectedBy", uid);
             u.put(p + "/collectedAt", ServerValue.TIMESTAMP);
         }
-        u.put(newLogPath(), log(booking, Constants.GATE_EXIT, uid, collectCash));
+        if (settlement.extraDue > 0) {
+            String txn = PaymentRepository.newTransactionId();
+            Map<String, Object> extra = new HashMap<>();
+            extra.put("transactionId", txn);
+            extra.put("bookingId", booking.getId());
+            extra.put("bookingCode", booking.getBookingCode());
+            extra.put("userId", booking.getUserId());
+            extra.put("locationName", booking.getLocationName());
+            extra.put("slotNumber", booking.getSlotNumber());
+            extra.put("durationMinutes", settlement.chargedOverdueMinutes);
+            extra.put("amount", settlement.extraDue);
+            extra.put("method", Constants.PAYMENT_CASH);
+            extra.put("status", Constants.PAYMENT_SUCCESS);
+            extra.put("purpose", Payment.PURPOSE_OVERSTAY);
+            extra.put("simulated", true);
+            extra.put("createdAt", ServerValue.TIMESTAMP);
+            extra.put("collectedAt", ServerValue.TIMESTAMP);
+            extra.put("collectedBy", uid);
+            u.put(Constants.NODE_PAYMENTS + "/" + txn, extra);
+            u.put(b + "/extraPaymentId", txn);
+        }
+
+        Map<String, Object> log = log(booking, Constants.GATE_EXIT, uid, false);
+        log.put("actualMinutes", settlement.actualMinutes);
+        log.put("overdueMinutes", settlement.overdueMinutes);
+        log.put("finalCharge", settlement.finalCharge);
+        log.put("extraCharge", settlement.extraDue);
+        double collected = (collectCash ? booking.getAmount() : 0) + settlement.extraDue;
+        if (collected > 0) log.put("cashCollected", collected);
+        u.put(newLogPath(), log);
+
+        // Receipt for the customer
+        String noteId = db().child(Constants.NODE_NOTIFICATIONS).child(booking.getUserId()).push().getKey();
+        Map<String, Object> note = new HashMap<>();
+        note.put("title", context.getString(R.string.gate_notify_exit_title));
+        note.put("message", context.getString(settlement.isOverdue() ? R.string.gate_notify_exit_overdue : R.string.gate_notify_exit_msg,
+                booking.getLocationName(), FormatUtils.minutes(context, settlement.actualMinutes),
+                FormatUtils.money(settlement.finalCharge), FormatUtils.money(settlement.extraDue)));
+        note.put("type", "BOOKING");
+        note.put("isRead", false);
+        note.put("createdAt", ServerValue.TIMESTAMP);
+        u.put(Constants.NODE_NOTIFICATIONS + "/" + booking.getUserId() + "/" + noteId, note);
+
         apply(u, R.string.gate_err_exit_duplicate, callback);
+    }
+
+    /** Schedule blocks of the booking that start at or after {@code now} (not used any more). */
+    @NonNull
+    static List<String> futureBlockPaths(@NonNull Booking b, long now) {
+        List<String> all = BookingRepository.blockPaths(b);
+        List<String> future = new ArrayList<>();
+        long blockMs = Constants.BLOCK_MINUTES * 60_000L;
+        for (int i = 0; i < all.size(); i++) {
+            if (b.getStartTime() + i * blockMs >= now) future.add(all.get(i));
+        }
+        return future;
+    }
+
+    // ================================================================== parking log (Step 17)
+
+    /** The latest {@code limit} entries / exits from entryExitLogs, newest first, live. */
+    @NonNull
+    public Subscription observeLogs(int limit, @NonNull DataCallback<List<AdminActivity>> callback) {
+        if (!FirebaseHelper.isConfigured(context)) {
+            callback.onError(context.getString(R.string.err_firebase_not_configured));
+            return Subscription.EMPTY;
+        }
+        return Subscription.listen(db().child(Constants.NODE_ENTRY_EXIT_LOGS).orderByChild("at").limitToLast(limit),
+                new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        List<AdminActivity> list = new ArrayList<>();
+                        for (DataSnapshot c : snapshot.getChildren()) {
+                            AdminActivity a = toActivity(c);
+                            if (a != null) list.add(a);
+                        }
+                        list.sort((x, y) -> Long.compare(y.time, x.time));
+                        callback.onSuccess(list);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onError(FirebaseErrorMapper.fromDatabase(context, error));
+                    }
+                });
+    }
+
+    @Nullable
+    private AdminActivity toActivity(@NonNull DataSnapshot c) {
+        String type = c.child("type").getValue(String.class);
+        Long at = c.child("at").getValue(Long.class);
+        if (type == null || at == null) return null;
+        String plate = String.valueOf(c.child("vehicleNumber").getValue(String.class));
+        String code = String.valueOf(c.child("bookingCode").getValue(String.class));
+        String slot = String.valueOf(c.child("slotId").getValue(String.class));
+        String bookingId = c.child("bookingId").getValue(String.class);
+        if (Constants.GATE_ENTRY.equals(type)) {
+            return new AdminActivity(AdminActivity.Type.ENTRY, context.getString(R.string.gate_log_entry, plate),
+                    context.getString(R.string.gate_log_entry_detail, code, slot), at, bookingId, null);
+        }
+        Long minutes = c.child("actualMinutes").getValue(Long.class);
+        Double total = c.child("finalCharge").getValue(Double.class);
+        Double extra = c.child("extraCharge").getValue(Double.class);
+        String parked = FormatUtils.minutes(context, minutes == null ? 0 : minutes);
+        String detail = extra != null && extra > 0
+                ? context.getString(R.string.gate_log_exit_extra, code, parked, FormatUtils.money(total == null ? 0 : total), FormatUtils.money(extra))
+                : context.getString(R.string.gate_log_exit_detail, code, parked, FormatUtils.money(total == null ? 0 : total));
+        return new AdminActivity(AdminActivity.Type.EXIT, context.getString(R.string.gate_log_exit, plate), detail, at, bookingId, null);
     }
 
     // ================================================================== helpers

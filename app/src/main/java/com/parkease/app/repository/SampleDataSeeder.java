@@ -150,6 +150,8 @@ public class SampleDataSeeder {
         cancellation.put("fullRefundBeforeMinutes", 60);
         cancellation.put("partialRefundPercent", 50);
         u.put(Constants.NODE_APP_CONFIG + "/cancellation", cancellation);
+        // Step 17: default pricing rules (the admin can change them in "Pricing rules")
+        u.put(Constants.NODE_APP_CONFIG + "/pricing", new com.parkease.app.models.PricingPolicy());
 
         // An upcoming booking for MY account, starting about 3 hours from now (on a
         // 30-minute mark), for 2 hours – plus its schedule blocks so the slot shows as

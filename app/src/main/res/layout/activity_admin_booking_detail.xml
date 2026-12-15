@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Step 16 – Admin booking details with authorised cancellation.
+    Java: ui/admin/booking/AdminBookingDetailActivity.java
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_screen">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/space_xl">
+
+                <include
+                    android:id="@+id/header"
+                    layout="@layout/layout_header_toolbar" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.ParkEase.Card.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/screen_padding"
+                    android:layout_marginTop="@dimen/header_overlap">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvCode"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:textColor="@color/text_primary"
+                                android:textIsSelectable="true"
+                                android:textSize="20sp"
+                                android:textStyle="bold"
+                                tools:text="PE-7K3D9Q" />
+
+                            <TextView
+                                android:id="@+id/tvStatus"
+                                style="@style/Widget.ParkEase.Text.Badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                tools:text="Confirmed" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvBookingId"
+                            style="@style/Widget.ParkEase.Text.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textIsSelectable="true"
+                            tools:text="ID -Nx81kQ2abcdEFgh" />
+
+                        <include
+                            android:id="@+id/rowCustomer"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowVehicle"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowPlace"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowTime"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowAmount"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowPayment"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowGate"
+                            layout="@layout/item_profile_row" />
+
+                        <include
+                            android:id="@+id/rowCancel"
+                            layout="@layout/item_profile_row"
+                            android:visibility="gone" />
+
+                        <include
+                            android:id="@+id/rowCreated"
+                            layout="@layout/item_profile_row" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ParkEase.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="12dp">
+
+            <LinearLayout
+                android:id="@+id/actionBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_padding"
+                android:paddingVertical="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCustomer"
+                        style="@style/Widget.ParkEase.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:layout_weight="1"
+                        android:text="@string/abd_view_customer"
+                        app:icon="@drawable/ic_profile" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGate"
+                        style="@style/Widget.ParkEase.Button.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:layout_weight="1"
+                        android:text="@string/abd_open_gate"
+                        app:icon="@drawable/ic_qr_scan" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCancel"
+                    style="@style/Widget.ParkEase.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/abd_cancel" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <com.parkease.app.ui.components.StateView
+        android:id="@+id/stateView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg_screen" />
+
+    <com.parkease.app.ui.components.LoadingView
+        android:id="@+id/loading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:lvMessage="@string/summary_cancelling"
+        app:lvOverlay="true" />
+
+    <include
+        android:id="@+id/statusBarScrim"
+        layout="@layout/view_status_bar_scrim" />
+</FrameLayout>

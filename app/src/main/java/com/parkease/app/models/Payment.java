@@ -24,6 +24,9 @@ import com.parkease.app.utils.Constants;
 @IgnoreExtraProperties
 public class Payment {
 
+    /** Step 17: extra charge collected at the exit for staying longer than booked. */
+    public static final String PURPOSE_OVERSTAY = "OVERSTAY";
+
     private String transactionId;   // e.g. "TXN20261124101530A7K2Q9MX4T" (also the database key)
     private String bookingId;
     private String bookingCode;
@@ -38,6 +41,8 @@ public class Payment {
     private String failureReason;
     private double refundAmount;
     private long refundedAt;
+    private String purpose;         // null = the booking itself, OVERSTAY = extra at exit
+    private long collectedAt;       // cash: when staff collected it at the exit gate (Step 13)
     private long createdAt;
 
     /** Required by Firebase. */
@@ -84,6 +89,17 @@ public class Payment {
 
     public long getRefundedAt() { return refundedAt; }
     public void setRefundedAt(long refundedAt) { this.refundedAt = refundedAt; }
+
+    public String getPurpose() { return purpose; }
+    public void setPurpose(String purpose) { this.purpose = purpose; }
+
+    @Exclude
+    public boolean isOverstay() {
+        return PURPOSE_OVERSTAY.equals(purpose);
+    }
+
+    public long getCollectedAt() { return collectedAt; }
+    public void setCollectedAt(long collectedAt) { this.collectedAt = collectedAt; }
 
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }

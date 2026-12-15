@@ -26,8 +26,10 @@ import com.parkease.app.repository.BookingRepository;
 import com.parkease.app.repository.DataCallback;
 import com.parkease.app.repository.GateRepository;
 import com.parkease.app.repository.PaymentRepository;
+import com.parkease.app.repository.PricingRepository;
+import com.parkease.app.repository.SlotRepository;
+import com.parkease.app.models.PricingPolicy;
 import com.parkease.app.repository.Subscription;
-import com.parkease.app.ui.common.BaseActivity;
 import com.parkease.app.utils.Constants;
 import com.parkease.app.utils.FormatUtils;
 import com.parkease.app.utils.TicketVerifier;
@@ -44,7 +46,7 @@ import com.parkease.app.utils.VehicleNumberUtils;
  * Everything is observed live, so if another gate records the entry a moment earlier, this
  * screen updates at once. The database rules also reject a second entry / exit.
  */
-public class VerifyTicketActivity extends BaseActivity {
+public class VerifyTicketActivity extends com.parkease.app.ui.admin.BaseAdminActivity {
 
     public static Intent forScan(@NonNull Context c, @NonNull String bookingId, @NonNull String token) {
         return new Intent(c, VerifyTicketActivity.class)
@@ -73,6 +75,11 @@ public class VerifyTicketActivity extends BaseActivity {
     private boolean busy;
     /** True while the booking's payment is being loaded. */
     private boolean paymentLoading;
+    // Step 17: pricing rules and the booked slot's live status
+    private PricingPolicy pricing = new PricingPolicy();
+    private Subscription slotSub = Subscription.EMPTY;
+    @Nullable private String slotPathObserved;
+    @Nullable private String slotStatus;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +112,16 @@ public class VerifyTicketActivity extends BaseActivity {
         setLabel(binding.rowGate, R.drawable.ic_qr_scan, R.string.gate_entry_exit);
         binding.tvManualWarning.setVisibility(manualLookup ? View.VISIBLE : View.GONE);
         binding.btnScanNext.setOnClickListener(v -> finish());   // back to the scanner
+        new PricingRepository(this).load(new DataCallback<PricingPolicy>() {
+            @Override
+            public void onSuccess(PricingPolicy p) {
+                pricing = p;
+                render();
+            }
+
+            @Override
+            public void onError(@NonNull String message) { }
+        });
         binding.stateView.showLoading();
 
         if (manualLookup) {
@@ -138,6 +155,8 @@ public class VerifyTicketActivity extends BaseActivity {
         paymentSub.cancel();
         paymentIdObserved = null;
         paymentLoading = false;
+        slotSub.cancel();
+        slotPathObserved = null;
         super.onStop();
     }
 
@@ -149,6 +168,7 @@ public class VerifyTicketActivity extends BaseActivity {
                 booking = b;
                 bookingLoaded = true;
                 observePayment(b == null ? null : b.getPaymentId());
+                observeSlot(b);
                 render();
             }
 
@@ -186,14 +206,35 @@ public class VerifyTicketActivity extends BaseActivity {
         });
     }
 
+    /** Live status of the booked slot (to stop entry while another vehicle is still in it). */
+    private void observeSlot(@Nullable Booking b) {
+        String path = b == null || b.getLocationId() == null || b.getSlotId() == null ? null
+                : b.getLocationId() + "/" + b.getSlotId();
+        if (TextUtils.equals(path, slotPathObserved)) return;
+        slotSub.cancel();
+        slotPathObserved = path;
+        slotStatus = null;
+        if (path == null) return;
+        slotSub = new SlotRepository(this).observeSlotStatus(b.getLocationId(), b.getSlotId(), new DataCallback<String>() {
+            @Override
+            public void onSuccess(String status) {
+                slotStatus = status;
+                render();
+            }
+
+            @Override
+            public void onError(@NonNull String message) { }
+        });
+    }
+
     // ================================================================== screen
 
     private void render() {
-        if (!bookingLoaded) return;
+        if (!bookingLoaded || binding == null) return;
         if (paymentLoading) return;     // decide only once the payment is loaded too
         binding.stateView.hide();
         long now = System.currentTimeMillis();
-        TicketVerifier.Result r = TicketVerifier.verify(booking, payment, scannedToken, manualLookup, now);
+        TicketVerifier.Result r = TicketVerifier.verify(booking, payment, scannedToken, manualLookup, slotStatus, now);
         renderVerdict(r);
 
         boolean showDetails = booking != null && r.verdict != TicketVerifier.Verdict.INVALID_TICKET;
@@ -207,14 +248,52 @@ public class VerifyTicketActivity extends BaseActivity {
             binding.btnAction.setText(R.string.gate_record_entry);
             binding.btnAction.setOnClickListener(v -> confirmEntry());
         } else if (r.canExit()) {
+            // Step 17: final bill for leaving NOW
+            PricingPolicy.Settlement bill = pricing.settle(booking, now, r.cashDue);
+            renderBill(bill);
             binding.btnAction.setVisibility(View.VISIBLE);
-            binding.btnAction.setText(r.cashDue
-                    ? getString(R.string.gate_record_exit_cash, FormatUtils.money(booking.getAmount()))
+            binding.btnAction.setText(bill.totalToCollect() > 0
+                    ? getString(R.string.gate_record_exit_cash, FormatUtils.money(bill.totalToCollect()))
                     : getString(R.string.gate_record_exit));
             binding.btnAction.setOnClickListener(v -> confirmExit(r.cashDue));
         } else {
             binding.btnAction.setVisibility(View.GONE);
         }
+        if (!r.canExit()) binding.billCard.setVisibility(View.GONE);
+    }
+
+    /** The exit bill: time parked, booked price, overdue charge, cap, amount to collect. */
+    private void renderBill(@NonNull PricingPolicy.Settlement bill) {
+        binding.billCard.setVisibility(View.VISIBLE);
+        Booking b = booking;
+        if (b == null) return;
+        StringBuilder lines = new StringBuilder();
+        lines.append(getString(R.string.bill_parked, FormatUtils.minutes(this, bill.actualMinutes)));
+        lines.append('\n').append(getString(R.string.bill_booked,
+                FormatUtils.minutes(this, b.getDurationMinutes()), FormatUtils.money(bill.bookedCharge)));
+        if (bill.overdueMinutes > 0 && !bill.isOverdue()) {
+            lines.append('\n').append(getString(R.string.bill_within_grace, (int) bill.overdueMinutes));
+        } else if (bill.isOverdue()) {
+            lines.append('\n').append(getString(R.string.bill_overdue,
+                    FormatUtils.minutes(this, bill.overdueMinutes), FormatUtils.minutes(this, bill.chargedOverdueMinutes),
+                    FormatUtils.money(bill.hourlyRate), String.valueOf(pricing.getOverdueMultiplier()),
+                    FormatUtils.money(bill.overdueCharge)));
+        }
+        if (bill.capApplied) {
+            lines.append('\n').append(getString(R.string.bill_cap_applied,
+                    FormatUtils.money(pricing.maxDaily(b.getVehicleType()))));
+        }
+        lines.append('\n').append(getString(R.string.bill_total, FormatUtils.money(bill.finalCharge)));
+        if (bill.cashDue > 0) {
+            lines.append('\n').append(getString(R.string.bill_cash_due, FormatUtils.money(bill.cashDue)));
+        }
+        binding.tvBillLines.setText(lines);
+        binding.tvCollect.setText(FormatUtils.money(bill.totalToCollect()));
+        String note = getString(R.string.bill_rules, pricing.getGraceMinutes(), pricing.increment());
+        if (pricing.isMaxDailyEnabled()) {
+            note += " · " + getString(R.string.bill_rules_cap, FormatUtils.money(pricing.maxDaily(b.getVehicleType())));
+        }
+        binding.tvBillNote.setText(note);
     }
 
     private void renderVerdict(@NonNull TicketVerifier.Result r) {
@@ -251,6 +330,10 @@ public class VerifyTicketActivity extends BaseActivity {
                 break;
             case ENDED:
                 verdict(false, R.drawable.ic_error, R.string.verdict_ended_title, getString(R.string.verdict_ended_msg));
+                break;
+            case SLOT_OCCUPIED:
+                verdict(false, R.drawable.ic_error, R.string.verdict_slot_busy_title,
+                        getString(R.string.verdict_slot_busy_msg, slot));
                 break;
             default:
                 verdict(false, R.drawable.ic_error, R.string.verdict_invalid_title, getString(R.string.verdict_invalid_msg));
@@ -331,9 +414,12 @@ public class VerifyTicketActivity extends BaseActivity {
     private void confirmExit(boolean cashDue) {
         Booking b = booking;
         if (b == null || busy) return;
+        // Work the bill out again at the moment of exit
+        PricingPolicy.Settlement bill = pricing.settle(b, System.currentTimeMillis(), cashDue);
         String plate = VehicleNumberUtils.format(b.getVehicleNumber());
-        String message = cashDue
-                ? getString(R.string.gate_confirm_exit_cash, FormatUtils.money(b.getAmount()), plate)
+        String message = bill.totalToCollect() > 0
+                ? getString(R.string.gate_confirm_exit_bill, FormatUtils.money(bill.totalToCollect()), plate,
+                        FormatUtils.minutes(this, bill.actualMinutes), FormatUtils.money(bill.finalCharge))
                 : getString(R.string.gate_confirm_exit, plate, safe(b.getSlotNumber()));
         Payment p = payment;
         new MaterialAlertDialogBuilder(this)
@@ -342,7 +428,7 @@ public class VerifyTicketActivity extends BaseActivity {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.gate_record_exit, (d, w) -> {
                     setBusy(true);
-                    gateRepository.recordExit(b, p, done(getString(R.string.gate_exit_done, plate)));
+                    gateRepository.recordExit(b, p, bill, done(getString(R.string.gate_exit_done, plate)));
                 })
                 .show();
     }

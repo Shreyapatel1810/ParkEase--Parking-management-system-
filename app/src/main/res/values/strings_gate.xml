@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 17: entry & exit management and parking pricing -->
+<resources>
+    <!-- ===== Exit bill ===== -->
+    <string name="bill_title">Exit bill</string>
+    <string name="bill_collect_now">Collect now</string>
+    <string name="bill_parked">Parked: %1$s</string>
+    <string name="bill_booked">Booked price (%1$s): %2$s</string>
+    <string name="bill_within_grace">Left %1$d min after the end – within the grace period, no extra charge</string>
+    <string name="bill_overdue">Overdue %1$s → billed %2$s × %3$s/h × %4$s = %5$s</string>
+    <string name="bill_cap_applied">Maximum daily charge applied (%1$s per day)</string>
+    <string name="bill_total">Total for this visit: %1$s</string>
+    <string name="bill_cash_due">Booked price still to be paid in cash: %1$s</string>
+    <string name="bill_rules">Grace %1$d min · billed in %2$d-min steps</string>
+    <string name="bill_rules_cap">daily cap %1$s</string>
+
+    <string name="gate_confirm_exit_bill">Collect %1$s from the driver of %2$s, then record the exit.\n\nParked %3$s · total for the visit %4$s.</string>
+    <string name="verdict_slot_busy_title">Slot still occupied</string>
+    <string name="verdict_slot_busy_msg">Another vehicle is still parked in slot %1$s (it stayed longer than booked). Record that vehicle\'s exit first, or give this customer a different slot from Bookings.</string>
+    <string name="gate_notify_exit_title">Thanks for parking with ParkEase</string>
+    <string name="gate_notify_exit_msg">You left %1$s after %2$s. Total for the visit: %3$s.</string>
+    <string name="gate_notify_exit_overdue">You left %1$s after %2$s. You stayed longer than booked, so %4$s extra was charged. Total for the visit: %3$s.</string>
+    <string name="pay_purpose_overstay">Overstay charge</string>
+
+    <!-- ===== Entry & exit screen ===== -->
+    <string name="nav_admin_gate">Entry &amp; exit</string>
+    <string name="nav_admin_pricing">Pricing rules</string>
+    <string name="gate_title">Entry &amp; exit</string>
+    <string name="gate_subtitle">%1$d vehicles parked now</string>
+    <string name="gate_filter_parked">Parked now</string>
+    <string name="gate_filter_log">Parking log</string>
+    <string name="gate_search_hint">Vehicle number or booking code</string>
+    <string name="gate_empty_parked">No vehicles parked</string>
+    <string name="gate_empty_parked_msg">Vehicles appear here after their entry is recorded at the gate.</string>
+    <string name="gate_empty_log">No entries or exits yet</string>
+    <string name="gate_empty_log_msg">Every entry and exit recorded at the gate is saved here.</string>
+    <string name="gate_log_entry">%1$s entered</string>
+    <string name="gate_log_exit">%1$s left</string>
+    <string name="gate_log_entry_detail">%1$s · slot %2$s</string>
+    <string name="gate_log_exit_detail">%1$s · parked %2$s · total %3$s</string>
+    <string name="gate_log_exit_extra">%1$s · parked %2$s · total %3$s (%4$s extra)</string>
+
+    <!-- ===== Pricing rules screen ===== -->
+    <string name="pr_title">Pricing rules</string>
+    <string name="pr_subtitle">Used for bookings and for the bill at the exit</string>
+    <string name="pr_section_rates">Hourly rates by vehicle type</string>
+    <string name="pr_rates_info">Car and bike rates are set for each parking location (Parking → edit). SUVs pay the car rate plus this surcharge.</string>
+    <string name="pr_suv_surcharge">SUV surcharge (%)</string>
+    <string name="pr_section_billing">Billing at the exit</string>
+    <string name="pr_increment">Billing increment</string>
+    <string name="pr_increment_value">%1$d min</string>
+    <string name="pr_grace">Grace period (minutes)</string>
+    <string name="pr_grace_helper">Leaving this late after the booked end is free</string>
+    <string name="pr_multiplier">Overdue rate multiplier</string>
+    <string name="pr_multiplier_helper">e.g. 1.5 = overdue time costs 1.5 × the hourly rate</string>
+    <string name="pr_section_cap">Maximum daily charge</string>
+    <string name="pr_cap_switch">Limit the charge per day</string>
+    <string name="pr_cap_car">Car (₹ per day)</string>
+    <string name="pr_cap_suv">SUV (₹ per day)</string>
+    <string name="pr_cap_bike">Bike (₹ per day)</string>
+    <string name="pr_example_title">Example</string>
+    <string name="pr_example">A car booked for 2 h at ₹50/h that leaves 45 min late pays %1$s (booked %2$s + overdue %3$s).</string>
+    <string name="pr_save">Save pricing rules</string>
+    <string name="pr_saved">Pricing rules saved</string>
+    <string name="pr_err_grace">Enter 0–60</string>
+    <string name="pr_err_multiplier">Enter 1.0–5.0</string>
+    <string name="pr_err_percent">Enter 0–200</string>
+    <string name="pr_err_cap">Enter 1–10000</string>
+</resources>

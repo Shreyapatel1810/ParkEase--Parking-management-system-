@@ -183,6 +183,77 @@
                                 layout="@layout/item_profile_row" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+
+                    <!-- ===== Exit bill (Step 17) ===== -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/billCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_gap"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/card_padding">
+
+                            <TextView
+                                style="@style/Widget.ParkEase.Text.Overline"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/bill_title" />
+
+                            <TextView
+                                android:id="@+id/tvBillLines"
+                                style="@style/Widget.ParkEase.Text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_sm"
+                                android:lineSpacingExtra="4dp"
+                                tools:text="Parked: 2 h 40 min
+Booked price (2 h): ₹100
+Overdue: 40 min → billed 60 min × ₹50/h × 1.5 = ₹75
+Total for this visit: ₹175" />
+
+                            <com.google.android.material.divider.MaterialDivider
+                                style="@style/Widget.ParkEase.Divider"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginVertical="@dimen/space_md" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    style="@style/Widget.ParkEase.Text.CardTitle"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/bill_collect_now" />
+
+                                <TextView
+                                    android:id="@+id/tvCollect"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.ParkEase.Headline"
+                                    android:textColor="@color/brand_secondary"
+                                    tools:text="₹75" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvBillNote"
+                                style="@style/Widget.ParkEase.Text.Caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_xs"
+                                tools:text="Grace period 10 min · billed in 30-min steps · daily cap ₹500" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
