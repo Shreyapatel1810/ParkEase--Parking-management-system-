@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.parkease.app.models.AppNotification;
+import com.parkease.app.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,11 +44,21 @@ public final class NotificationPreferences {
         List<AppNotification> filtered = new ArrayList<>();
         for (AppNotification notification : notifications) {
             String type = notification.getType();
-            if ("BOOKING".equals(type) && !bookingUpdates) continue;
+            if (isBookingUpdate(type) && !bookingUpdates) continue;
             if ("ACCOUNT".equals(type) && !accountUpdates) continue;
             filtered.add(notification);
         }
         return filtered;
+    }
+
+    private static boolean isBookingUpdate(String type) {
+        return Constants.NOTIFICATION_BOOKING_CONFIRMATION.equals(type)
+                || Constants.NOTIFICATION_PAYMENT_CONFIRMATION.equals(type)
+                || Constants.NOTIFICATION_BOOKING_CANCELLATION.equals(type)
+                || Constants.NOTIFICATION_BOOKING_COMPLETION.equals(type)
+                || Constants.NOTIFICATION_UPCOMING_REMINDER.equals(type)
+                || Constants.NOTIFICATION_DURATION_REMINDER.equals(type)
+                || "BOOKING".equals(type);
     }
 
     private static SharedPreferences prefs(Context context) {
