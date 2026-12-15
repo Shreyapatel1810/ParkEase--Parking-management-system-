@@ -168,8 +168,10 @@ public class GateRepository {
         // Receipt for the customer
         NotificationRepository.addToUpdate(db(), u, booking.getUserId(), booking.getId(),
                 context.getString(R.string.notify_booking_completed_title),
-                context.getString(R.string.notify_booking_completed_message,
-                        booking.getLocationName(), FormatUtils.money(settlement.finalCharge)),
+                // Mentions the time parked and, if they stayed too long, the extra charge
+                context.getString(settlement.isOverdue() ? R.string.gate_notify_exit_overdue : R.string.gate_notify_exit_msg,
+                        booking.getLocationName(), FormatUtils.minutes(context, settlement.actualMinutes),
+                        FormatUtils.money(settlement.finalCharge), FormatUtils.money(settlement.extraDue)),
                 Constants.NOTIFICATION_BOOKING_COMPLETION);
         if (collectCash) {
             NotificationRepository.addToUpdate(db(), u, booking.getUserId(), booking.getId(),

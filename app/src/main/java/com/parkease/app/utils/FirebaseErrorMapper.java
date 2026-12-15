@@ -82,7 +82,7 @@ public final class FirebaseErrorMapper {
     public static String fromDatabase(@NonNull Context context, @Nullable Exception e) {
         Log.w(TAG, "Database error", e);
         if (e != null && e.getMessage() != null
-                && e.getMessage().toLowerCase().contains("permission")) {
+                && e.getMessage().toLowerCase(java.util.Locale.ROOT).contains("permission")) {
             return context.getString(R.string.err_permission_denied);
         }
         return context.getString(R.string.err_generic);

@@ -44,6 +44,10 @@ public class ParkingLocation {
     private List<String> images = new ArrayList<>();   // extra photos for the details gallery
     private double avgRating;
     private int reviewCount;
+    /** Sum of all review stars (exact), so the average is ratingSum ÷ reviewCount. */
+    private Double ratingSum;
+    /** The booking ID of the newest customer review (lets the rules check the counters). */
+    private String lastReviewId;
     private boolean active = true;   // inactive locations are hidden from customers
     private long createdAt;
 
@@ -109,6 +113,22 @@ public class ParkingLocation {
 
     public int getReviewCount() { return reviewCount; }
     public void setReviewCount(int reviewCount) { this.reviewCount = reviewCount; }
+
+    public Double getRatingSum() { return ratingSum; }
+    public void setRatingSum(Double ratingSum) { this.ratingSum = ratingSum; }
+
+    public String getLastReviewId() { return lastReviewId; }
+    public void setLastReviewId(String lastReviewId) { this.lastReviewId = lastReviewId; }
+
+    /**
+     * The star rating to show: ratingSum ÷ reviewCount (kept up to date by every customer
+     * review), or the stored avgRating for older data that has no ratingSum yet.
+     */
+    @Exclude
+    public double getDisplayRating() {
+        if (ratingSum != null && reviewCount > 0) return Math.round(ratingSum * 10.0 / reviewCount) / 10.0;
+        return avgRating;
+    }
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }

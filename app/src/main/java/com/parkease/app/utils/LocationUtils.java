@@ -66,7 +66,7 @@ public final class LocationUtils {
         } else {
             list.sort((a, b) -> {
                 int byFree = Integer.compare(b.getAvailableSlots(), a.getAvailableSlots());
-                return byFree != 0 ? byFree : Double.compare(b.getAvgRating(), a.getAvgRating());
+                return byFree != 0 ? byFree : Double.compare(b.getDisplayRating(), a.getDisplayRating());
             });
         }
     }

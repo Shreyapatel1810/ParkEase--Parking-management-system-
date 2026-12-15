@@ -109,6 +109,7 @@ public class AdminLocationRepository {
                     m.put("availableSlots", 0);
                     m.put("avgRating", 0);
                     m.put("reviewCount", 0);
+                    m.put("ratingSum", 0);
                     m.put("createdAt", ServerValue.TIMESTAMP);
                     db().child(Constants.NODE_LOCATIONS).child(id).setValue(m)
                             .addOnSuccessListener(x -> callback.onSuccess(id))

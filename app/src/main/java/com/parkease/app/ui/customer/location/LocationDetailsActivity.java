@@ -229,7 +229,7 @@ public class LocationDetailsActivity extends BaseActivity {
                 open ? R.color.brand_secondary_container : R.color.slot_occupied_bg);
         binding.tvRatingBadge.setVisibility(p.getReviewCount() > 0 ? View.VISIBLE : View.GONE);
         binding.tvRatingBadge.setText(getString(R.string.location_rating,
-                FormatUtils.rating(p.getAvgRating()), p.getReviewCount()));
+                FormatUtils.rating(p.getDisplayRating()), p.getReviewCount()));
 
         // ---- live numbers
         binding.tvFree.setText(String.valueOf(Math.max(0, p.getAvailableSlots())));

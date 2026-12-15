@@ -26,6 +26,16 @@ public final class FcmTokenManager {
                 .addOnFailureListener(error -> Log.w(TAG, "Could not retrieve this device's FCM token", error));
     }
 
+    /**
+     * Logout: deletes this phone's FCM token, so pushes meant for the old account can't reach
+     * the next user. A fresh token is created and saved at the next login.
+     */
+    public static void clear(@NonNull Context context) {
+        if (!FirebaseHelper.isConfigured(context)) return;
+        FirebaseMessaging.getInstance().deleteToken()
+                .addOnFailureListener(error -> Log.w(TAG, "Could not delete this device's FCM token", error));
+    }
+
     public static void save(@NonNull Context context, @NonNull String token) {
         if (!FirebaseHelper.isConfigured(context)) return;
         String uid = FirebaseAuth.getInstance().getCurrentUser() == null

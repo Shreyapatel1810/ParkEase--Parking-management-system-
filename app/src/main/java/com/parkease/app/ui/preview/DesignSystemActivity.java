@@ -166,7 +166,7 @@ public class DesignSystemActivity extends BaseActivity {
             slot.setOnClickListener(v -> {
                 if (!slot.isBookable()) {
                     snack(getString(R.string.ds_slot_unavailable,
-                            slot.getLabel(), slot.getStatusName().toLowerCase()));
+                            slot.getLabel(), slot.getStatusName().toLowerCase(java.util.Locale.ROOT)));
                     return;
                 }
                 clearSlotSelection();

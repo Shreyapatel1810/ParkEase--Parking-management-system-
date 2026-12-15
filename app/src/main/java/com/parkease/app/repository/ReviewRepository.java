@@ -11,8 +11,6 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.MutableData;
-import com.google.firebase.database.Transaction;
 import com.google.firebase.database.ValueEventListener;
 import com.parkease.app.R;
 import com.parkease.app.models.Booking;
@@ -26,6 +24,7 @@ import com.parkease.app.utils.ReviewRules;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Reviews of one parking place: reviews/{locationId}/{bookingId}.
@@ -99,44 +98,82 @@ public class ReviewRepository {
             return;
         }
 
-        Review review = new Review();
-        review.setBookingId(booking.getId());
-        review.setReviewerId(user.getUid());
-        review.setUserName(cleanedName);
-        review.setRating(rating);
-        review.setComment(cleanedComment);
-        review.setCreatedAt(System.currentTimeMillis());
+        Map<String, Object> values = new HashMap<>();
+        values.put("bookingId", booking.getId());
+        values.put("reviewerId", user.getUid());
+        values.put("userName", cleanedName);
+        values.put("rating", rating);
+        values.put("comment", cleanedComment);
+        values.put("createdAt", System.currentTimeMillis());
+        save(booking, values, rating, 1, callback);
+    }
 
-        DatabaseReference ref = FirebaseDatabase.getInstance().getReference(Constants.NODE_REVIEWS)
-                .child(booking.getLocationId()).child(booking.getId());
-        ref.runTransaction(new Transaction.Handler() {
-            @NonNull
-            @Override
-            public Transaction.Result doTransaction(@NonNull MutableData currentData) {
-                if (currentData.getValue() != null) return Transaction.abort();
-                HashMap<String, Object> values = new HashMap<>();
-                values.put("bookingId", review.getBookingId());
-                values.put("reviewerId", review.getReviewerId());
-                values.put("userName", review.getUserName());
-                values.put("rating", review.getRating());
-                values.put("comment", review.getComment());
-                values.put("createdAt", review.getCreatedAt());
-                currentData.setValue(values);
-                return Transaction.success(currentData);
-            }
+    /**
+     * Saves the review AND the location's rating counters (reviewCount + 1, ratingSum + stars)
+     * in one atomic update, so the Home / Explore cards show the new average straight away.
+     * The rules allow a customer to change those counters only by exactly this review, and
+     * only once per completed booking (a second review of the same booking is rejected).
+     */
+    private void save(@NonNull Booking booking, @NonNull Map<String, Object> review, int rating,
+                      int attempt, @NonNull DataCallback<Void> callback) {
+        DatabaseReference root = FirebaseDatabase.getInstance().getReference();
+        String locationId = booking.getLocationId();
+        String reviewPath = Constants.NODE_REVIEWS + "/" + locationId + "/" + booking.getId();
+        root.child(Constants.NODE_LOCATIONS).child(locationId).get()
+                .addOnSuccessListener(location -> {
+                    Map<String, Object> u = new HashMap<>();
+                    u.put(reviewPath, review);
+                    Long count = location.child("reviewCount").getValue(Long.class);
+                    Double sum = location.child("ratingSum").getValue(Double.class);
+                    RatingUpdate next = nextRating(sum, count == null ? 0 : count.intValue(), rating);
+                    if (next != null) {
+                        String l = Constants.NODE_LOCATIONS + "/" + locationId;
+                        u.put(l + "/reviewCount", next.count);
+                        u.put(l + "/ratingSum", next.sum);
+                        u.put(l + "/lastReviewId", booking.getId());
+                    }
+                    root.updateChildren(u)
+                            .addOnSuccessListener(x -> callback.onSuccess(null))
+                            .addOnFailureListener(e -> onSaveFailed(booking, review, rating, attempt, reviewPath, e, callback));
+                })
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.fromDatabase(context, e)));
+    }
 
-            @Override
-            public void onComplete(@Nullable DatabaseError error, boolean committed,
-                                   @Nullable DataSnapshot currentData) {
-                if (error != null) {
-                    callback.onError(FirebaseErrorMapper.fromDatabase(context, error));
-                } else if (!committed) {
-                    callback.onError(context.getString(R.string.review_err_duplicate));
-                } else {
-                    callback.onSuccess(null);
-                }
-            }
-        });
+    /** Rejected: already reviewed? Otherwise another review changed the counters → try once more. */
+    private void onSaveFailed(@NonNull Booking booking, @NonNull Map<String, Object> review, int rating, int attempt,
+                              @NonNull String reviewPath, @NonNull Exception error, @NonNull DataCallback<Void> callback) {
+        FirebaseDatabase.getInstance().getReference(reviewPath).get()
+                .addOnSuccessListener(existing -> {
+                    if (existing.exists()) {
+                        callback.onError(context.getString(R.string.review_err_duplicate));
+                    } else if (attempt < 2) {
+                        save(booking, review, rating, attempt + 1, callback);
+                    } else {
+                        callback.onError(FirebaseErrorMapper.fromDatabase(context, error));
+                    }
+                })
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.fromDatabase(context, error)));
+    }
+
+    /** New counters after one more review. */
+    public static final class RatingUpdate {
+        public final int count;
+        public final double sum;
+
+        RatingUpdate(int count, double sum) {
+            this.count = count;
+            this.sum = sum;
+        }
+    }
+
+    /**
+     * @return the new reviewCount / ratingSum, or null for old sample data that has reviews but
+     *         no ratingSum yet (re-run "Add sample data" to add it) – then only the review is saved.
+     */
+    @Nullable
+    public static RatingUpdate nextRating(@Nullable Double ratingSum, int reviewCount, int rating) {
+        if (ratingSum == null && reviewCount > 0) return null;
+        return new RatingUpdate(reviewCount + 1, (ratingSum == null ? 0 : ratingSum) + rating);
     }
 
     /** Counts reviews per star (index 1..5) for the rating bars. */

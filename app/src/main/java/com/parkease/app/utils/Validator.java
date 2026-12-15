@@ -91,7 +91,7 @@ public final class Validator {
 
     /** Trims and lower-cases an email so "Rahul@Mail.com " and "rahul@mail.com" are the same. */
     public static String normalizeEmail(@Nullable String email) {
-        return email == null ? "" : email.trim().toLowerCase();
+        return email == null ? "" : email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     /** Keeps digits only and removes a leading +91 / 91 / 0, e.g. "+91 98765 43210" → "9876543210". */

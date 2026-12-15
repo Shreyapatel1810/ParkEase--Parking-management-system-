@@ -238,7 +238,7 @@ public class BookingRepository {
     }
 
     private static boolean isPermission(@NonNull Exception e) {
-        return e.getMessage() != null && e.getMessage().toLowerCase().contains("permission");
+        return e.getMessage() != null && e.getMessage().toLowerCase(java.util.Locale.ROOT).contains("permission");
     }
 
     private DatabaseReference db() {

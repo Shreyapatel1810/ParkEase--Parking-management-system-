@@ -115,7 +115,7 @@ public class LocationAdapter extends ListAdapter<ParkingLocation, RecyclerView.V
             b.tvName.setText(p.getName());
             b.tvAddress.setText(joinAddress(p));
             b.tvRating.setText(c.getString(R.string.location_rating,
-                    FormatUtils.rating(p.getAvgRating()), p.getReviewCount()));
+                    FormatUtils.rating(p.getDisplayRating()), p.getReviewCount()));
             b.tvRating.setVisibility(p.getReviewCount() > 0 ? View.VISIBLE : View.GONE);
             b.tvPrice.setText(c.getString(R.string.location_from_rate, FormatUtils.money(p.getLowestRate())));
 
@@ -204,7 +204,7 @@ public class LocationAdapter extends ListAdapter<ParkingLocation, RecyclerView.V
                     && Objects.equals(a.getImageUrl(), b.getImageUrl())
                     && a.getAvailableSlots() == b.getAvailableSlots()
                     && a.getTotalSlots() == b.getTotalSlots()
-                    && a.getAvgRating() == b.getAvgRating()
+                    && a.getDisplayRating() == b.getDisplayRating()
                     && a.getReviewCount() == b.getReviewCount()
                     && a.getCarRatePerHour() == b.getCarRatePerHour()
                     && a.getBikeRatePerHour() == b.getBikeRatePerHour();

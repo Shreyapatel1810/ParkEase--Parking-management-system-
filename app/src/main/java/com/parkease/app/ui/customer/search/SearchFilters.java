@@ -94,7 +94,7 @@ public class SearchFilters {
                 break;
             case TOP_RATED:
                 result.sort((a, b) -> {
-                    int byRating = Double.compare(b.getAvgRating(), a.getAvgRating());
+                    int byRating = Double.compare(b.getDisplayRating(), a.getDisplayRating());
                     return byRating != 0 ? byRating : Integer.compare(b.getReviewCount(), a.getReviewCount());
                 });
                 break;

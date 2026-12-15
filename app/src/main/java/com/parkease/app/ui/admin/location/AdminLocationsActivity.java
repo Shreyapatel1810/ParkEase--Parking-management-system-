@@ -107,8 +107,8 @@ public class AdminLocationsActivity extends BaseAdminActivity implements AdminLo
         for (ParkingLocation l : all) {
             if (ACTIVE.equals(filter) && !l.isActive()) continue;
             if (INACTIVE.equals(filter) && l.isActive()) continue;
-            String code = l.getCode() == null ? "" : l.getCode().toLowerCase();
-            if (!l.matches(query) && !code.contains(query.trim().toLowerCase())) continue;
+            String code = l.getCode() == null ? "" : l.getCode().toLowerCase(java.util.Locale.ROOT);
+            if (!l.matches(query) && !code.contains(query.trim().toLowerCase(java.util.Locale.ROOT))) continue;
             list.add(l);
         }
         adapter.submitList(list);

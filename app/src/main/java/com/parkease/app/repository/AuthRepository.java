@@ -195,6 +195,13 @@ public class AuthRepository {
 
     /** Signs out of Firebase and deletes all personal data stored on this phone. */
     public void logout() {
+        // Stop push notifications and booking reminders for this account on this phone
+        FcmTokenManager.clear(context);
+        try {
+            com.parkease.app.notifications.BookingReminderScheduler.cancelAll(context);
+        } catch (Exception e) {
+            Log.w(TAG, "Could not cancel booking reminders", e);
+        }
         if (FirebaseHelper.isConfigured(context)) {
             FirebaseAuth.getInstance().signOut();
         }

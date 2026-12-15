@@ -158,9 +158,11 @@ public class SlotGridAdapter extends ListAdapter<SlotGridAdapter.Item, RecyclerV
         @Override
         public boolean areContentsTheSame(@NonNull Item a, @NonNull Item b) {
             if (a.isHeader()) return Objects.equals(a.header, b.header);
-            return a.status == b.status
-                    && Objects.equals(Objects.requireNonNull(a.slot).getSlotNumber(),
-                    Objects.requireNonNull(b.slot).getSlotNumber());
+            ParkingSlot x = Objects.requireNonNull(a.slot);
+            ParkingSlot y = Objects.requireNonNull(b.slot);
+            return Objects.equals(a.status, b.status)
+                    && Objects.equals(x.getSlotNumber(), y.getSlotNumber())
+                    && Objects.equals(x.getVehicleType(), y.getVehicleType());
         }
     };
 }

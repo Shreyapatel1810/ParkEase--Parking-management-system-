@@ -266,6 +266,7 @@ public class SampleDataSeeder {
         m.put("amenities", Arrays.asList(amenities));
         m.put("avgRating", avg);
         m.put("reviewCount", reviews.length);
+        m.put("ratingSum", sum);                 // exact total of stars (average = sum ÷ count)
         m.put("active", true);
         m.put("createdAt", ServerValue.TIMESTAMP);
         u.put(Constants.NODE_LOCATIONS + "/" + id, m);

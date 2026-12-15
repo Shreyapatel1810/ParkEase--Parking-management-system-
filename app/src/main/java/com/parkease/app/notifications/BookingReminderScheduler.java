@@ -19,6 +19,8 @@ import java.util.concurrent.TimeUnit;
 public final class BookingReminderScheduler {
 
     static final String KEY_BOOKING_ID = "booking_id";
+    /** Tag on every reminder, so all of them can be cancelled at logout. */
+    private static final String TAG_ALL = "booking_reminder";
     static final String KEY_UID = "uid";
     static final String KEY_TYPE = "notification_type";
     private static final long UPCOMING_MINUTES = 60;
@@ -52,6 +54,11 @@ public final class BookingReminderScheduler {
         manager.cancelUniqueWork(workName(bookingId, Constants.NOTIFICATION_DURATION_REMINDER));
     }
 
+    /** Logout: the next person using this phone must not get the previous user's reminders. */
+    public static void cancelAll(@NonNull Context context) {
+        WorkManager.getInstance(context).cancelAllWorkByTag(TAG_ALL);
+    }
+
     private static void enqueue(@NonNull Context context, @NonNull Booking booking,
                                 @NonNull String type, long delayMillis) {
         Data input = new Data.Builder()
@@ -66,6 +73,7 @@ public final class BookingReminderScheduler {
                 .setInputData(input)
                 .setConstraints(constraints)
                 .setInitialDelay(Math.max(0, delayMillis), TimeUnit.MILLISECONDS)
+                .addTag(TAG_ALL)
                 .build();
         WorkManager.getInstance(context).enqueueUniqueWork(workName(booking.getId(), type),
                 ExistingWorkPolicy.KEEP, request);

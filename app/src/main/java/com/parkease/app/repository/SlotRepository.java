@@ -287,7 +287,7 @@ public class SlotRepository {
                 })
                 .addOnFailureListener(e -> {
                     // The server refused: almost always because someone else got the slot first
-                    String msg = e.getMessage() != null && e.getMessage().toLowerCase().contains("permission")
+                    String msg = e.getMessage() != null && e.getMessage().toLowerCase(java.util.Locale.ROOT).contains("permission")
                             ? context.getString(R.string.slot_err_taken)
                             : FirebaseErrorMapper.fromDatabase(context, e);
                     callback.onError(msg);

@@ -110,6 +110,6 @@ public class User {
         String[] parts = fullName.trim().split("\\s+");
         String first = parts[0].substring(0, 1);
         String last = parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : "";
-        return (first + last).toUpperCase();
+        return (first + last).toUpperCase(java.util.Locale.ROOT);
     }
 }

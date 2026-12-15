@@ -162,7 +162,7 @@ public class VehicleRepository {
                 })
                 .addOnFailureListener(e -> {
                     // Refused by the rules → almost certainly the same number was saved meanwhile
-                    String msg = e.getMessage() != null && e.getMessage().toLowerCase().contains("permission")
+                    String msg = e.getMessage() != null && e.getMessage().toLowerCase(java.util.Locale.ROOT).contains("permission")
                             ? context.getString(R.string.vehicle_err_duplicate)
                             : FirebaseErrorMapper.fromDatabase(context, e);
                     callback.onError(msg);
